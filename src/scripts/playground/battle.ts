@@ -1,7 +1,8 @@
 import { BATTLE, PERK, PERK_EMOJI, STORAGE_KEYS, SUPER, SUPER_EMOJI } from '@/constants';
-import type { BossDefinition, BossKey, BossMove, PerkKey, SuperKey } from '@/constants';
+import type { BossDefinition, BossMove, PerkKey, SuperKey } from '@/constants';
 import { fill, prefersReducedMotion, readNumber, required, sparkle, writeNumber } from './shared';
 import type { PlaygroundText } from './shared';
+import { createDecks } from './decks';
 import { createMusic } from './music';
 import { createSound } from './sound';
 import { loadStats, recordStats } from './stats';
@@ -199,8 +200,8 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   const stats = loadStats();
   // What the player had when the current boss started, so a retry starts from there.
   let checkpoint = freshCheckpoint();
-  // Questions not asked yet, per boss, so they do not repeat until all were seen.
-  const questionDecks = new Map<BossKey, number[]>();
+  // Questions not asked yet, per boss and across visits, so they do not repeat until all were seen.
+  const questionDecks = createDecks(shuffle);
 
   // Claude Code joins the lineup once the player has won a run without it.
   const extraUnlocked = () => stats.wins >= BATTLE.EXTRA_BOSS_UNLOCK_WINS;
@@ -460,11 +461,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   function nextQuestion() {
     const key = boss().key;
     const bank = t.questions[key];
-    let deck = questionDecks.get(key);
-    if (!deck || deck.length === 0) deck = shuffle(bank.map((_, index) => index));
-    const index = deck.pop() ?? 0;
-    questionDecks.set(key, deck);
-    return bank[index];
+    return bank[questionDecks.draw(key, bank.length)];
   }
 
   /** Opens the timed question. The first answer in the bank is the right one; options are shuffled. */
