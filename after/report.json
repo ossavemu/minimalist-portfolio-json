@@ -1,0 +1,148 @@
+{
+  "base": "http://localhost:4322",
+  "label": "after",
+  "pages": {
+    "en": {
+      "htmlLang": "en",
+      "title": "Portfolio of Oscar Santiago Vélez Muñoz – Senior Software Engineer | Backend & Full-Stack Development",
+      "bodyTextStart": "Español | K | Oscar Santiago Vélez Muñoz | Senior Software Engineer | Backend & Full-Stack Development | Location: | Cali, Valle",
+      "helperTextInBody": [],
+      "wrongLanguageStrings": [],
+      "projectTagsText": [
+        {
+          "textContent": "Node.js NestJS Microservices DevOps CI/CD",
+          "innerText": "Node.js NestJS Microservices DevOps CI/CD"
+        },
+        {
+          "textContent": "React AI Integration SaaS Education Tech Gamification",
+          "innerText": "React AI Integration SaaS Education Tech Gamification"
+        }
+      ],
+      "telHrefs": [
+        "tel:+573053483248"
+      ],
+      "emptyHrefs": [],
+      "pdfLinkA11y": "- link \"Download CV as PDF\":\n  - /url: /pdf/cv.pdf\n  - text: Download CV",
+      "heroLinksA11y": 2,
+      "heroAria": "- figure:\n  - img \"Photo of Oscar Santiago Vélez Muñoz\"\n- heading \"Oscar Santiago Vélez Muñoz\" [level=1]\n- paragraph: Senior Software Engineer | Backend & Full-Stack Development\n- paragraph: \"Location: Cali, Valle del Cauca\"\n- link \"Download CV as PDF\":\n  - /url: /pdf/cv.pdf\n  - text: Download CV\n- list \"Contact\":\n  - listitem:\n    - link \"Email Oscar Santiago Vélez Muñoz at osanvem@gmail.com\":\n      - /url: mailto:osanvem@gmail.com\n  - listitem:\n    - link \"Call Oscar Santiago Vélez Muñoz at +57 3053483248\":\n      - /url: tel:+573053483248\n  - listitem:\n    - link \"Oscar Santiago Vélez Muñoz on LinkedIn\":\n      - /url: https://linkedin.com/in/oscar-santiago-velez-mu%C3%B1oz-875894115\n  - listitem:\n    - link \"Oscar Santiago Vélez Muñoz on GitHub\":\n      - /url: https://github.com/ossavemu",
+      "switcherA11y": "- link \"Español\":\n  - /url: /es/",
+      "overflowX1440": 0,
+      "scrollContainers": {
+        "html": "visible",
+        "body": "visible",
+        "bodyBgAttachment": "scroll",
+        "htmlBg": "rgb(199, 214, 255)",
+        "overscroll": "auto"
+      },
+      "palette": {
+        "openedWithMetaK": true,
+        "items": [
+          "Download CV as PDF",
+          "Switch to Spanish",
+          "About me",
+          "Work experience",
+          "Education",
+          "Projects",
+          "Skills",
+          "Open LinkedIn",
+          "Open GitHub"
+        ],
+        "sections": [
+          "Actions",
+          "Go to",
+          "Profiles"
+        ],
+        "footer": "↩ to select  ↑ ↓ to navigate  esc to close",
+        "empty": "No commands found",
+        "wrongLang": [],
+        "navigatedTo": "#projects",
+        "projectsTop": 121
+      },
+      "languageSwitch": {
+        "from": "http://localhost:4322/#projects",
+        "to": "http://localhost:4322/es/#experience",
+        "htmlLangAfter": "es",
+        "switched": true,
+        "firstVisibleH2": "Experiencia laboral"
+      },
+      "consoleIssues": [],
+      "overflowX375": 0,
+      "mobileWideElements": [],
+      "mobilePaletteButtonClick": "ok",
+      "mobilePaletteOpens": true,
+      "mobileConsoleIssues": [],
+      "printVisibleNoPrint": []
+    },
+    "es": {
+      "htmlLang": "es",
+      "title": "Portafolio de Oscar Santiago Vélez Muñoz – Ingeniero de Software Senior | Desarrollo Backend & Full-Stack",
+      "bodyTextStart": "English | K | Oscar Santiago Vélez Muñoz | Ingeniero de Software Senior | Desarrollo Backend & Full-Stack | Ubicación: | Cali, V",
+      "helperTextInBody": [],
+      "wrongLanguageStrings": [],
+      "projectTagsText": [
+        {
+          "textContent": "Node.js NestJS Microservicios DevOps CI/CD",
+          "innerText": "Node.js NestJS Microservicios DevOps CI/CD"
+        },
+        {
+          "textContent": "React Integración IA SaaS EdTech Gamificación",
+          "innerText": "React Integración IA SaaS EdTech Gamificación"
+        }
+      ],
+      "telHrefs": [
+        "tel:+573053483248"
+      ],
+      "emptyHrefs": [],
+      "pdfLinkA11y": "- link \"Descargar CV en PDF\":\n  - /url: /pdf/cv.pdf\n  - text: Descargar CV",
+      "heroLinksA11y": 2,
+      "heroAria": "- figure:\n  - img \"Foto de Oscar Santiago Vélez Muñoz\"\n- heading \"Oscar Santiago Vélez Muñoz\" [level=1]\n- paragraph: Ingeniero de Software Senior | Desarrollo Backend & Full-Stack\n- paragraph: \"Ubicación: Cali, Valle del Cauca\"\n- link \"Descargar CV en PDF\":\n  - /url: /pdf/cv.pdf\n  - text: Descargar CV\n- list \"Contacto\":\n  - listitem:\n    - link \"Enviar un correo a Oscar Santiago Vélez Muñoz a osanvem@gmail.com\":\n      - /url: mailto:osanvem@gmail.com\n  - listitem:\n    - link \"Llamar a Oscar Santiago Vélez Muñoz al +57 3053483248\":\n      - /url: tel:+573053483248\n  - listitem:\n    - link \"Oscar Santiago Vélez Muñoz en LinkedIn\":\n      - /url: https://linkedin.com/in/oscar-santiago-velez-mu%C3%B1oz-875894115\n  - listitem:\n    - link \"Oscar Santiago Vélez Muñoz en GitHub\":\n      - /url: https://github.com/ossavemu",
+      "switcherA11y": "- link \"English\":\n  - /url: /",
+      "overflowX1440": 0,
+      "scrollContainers": {
+        "html": "visible",
+        "body": "visible",
+        "bodyBgAttachment": "scroll",
+        "htmlBg": "rgb(199, 214, 255)",
+        "overscroll": "auto"
+      },
+      "palette": {
+        "openedWithMetaK": true,
+        "items": [
+          "Descargar CV en PDF",
+          "Cambiar a inglés",
+          "Sobre mí",
+          "Experiencia laboral",
+          "Educación",
+          "Proyectos",
+          "Habilidades",
+          "Abrir LinkedIn",
+          "Abrir GitHub"
+        ],
+        "sections": [
+          "Acciones",
+          "Ir a",
+          "Perfiles"
+        ],
+        "footer": "↩ para elegir  ↑ ↓ para moverte  esc para cerrar",
+        "empty": "No se encontraron comandos",
+        "wrongLang": [],
+        "navigatedTo": "#projects",
+        "projectsTop": 99
+      },
+      "languageSwitch": {
+        "from": "http://localhost:4322/es#projects",
+        "to": "http://localhost:4322/#experience",
+        "htmlLangAfter": "en",
+        "switched": true,
+        "firstVisibleH2": "Work experience"
+      },
+      "consoleIssues": [],
+      "overflowX375": 0,
+      "mobileWideElements": [],
+      "mobilePaletteButtonClick": "ok",
+      "mobilePaletteOpens": true,
+      "mobileConsoleIssues": [],
+      "printVisibleNoPrint": []
+    }
+  }
+}

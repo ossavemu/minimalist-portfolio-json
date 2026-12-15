@@ -1,0 +1,173 @@
+{
+  "base": "https://portfolio-os-pi.vercel.app",
+  "label": "before",
+  "pages": {
+    "en": {
+      "htmlLang": "en",
+      "title": "Portfolio of Oscar Santiago Vélez Muñoz - Senior Software Engineer | Backend & Full-Stack Development",
+      "bodyTextStart": "EN | 🌐 | Click the globe icon to switch language | Oscar Santiago Vélez Muñoz | Senior Software Engineer | Backend & Full-Stack",
+      "helperTextInBody": [
+        "Click the globe",
+        "Press Cmd"
+      ],
+      "wrongLanguageStrings": [
+        "title=\"Switch Language / Cambiar Idioma\"",
+        "title=\"Send an email to Oscar Santiago Vélez Muñoz al correo osanvem@gmail.com\"",
+        "title=\"Call by phone to Oscar Santiago Vélez Muñoz al número +57 3053483248\"",
+        "title=\"Visit profile of Oscar Santiago Vélez Muñoz en LinkedIn\"",
+        "title=\"Visit profile of Oscar Santiago Vélez Muñoz en GitHub\"",
+        "title=\"Ver ClientFy\"",
+        "text=\"Actual\"",
+        "title=\"Ver Polux Apps\"",
+        "title=\"Ver Universidad del Valle\"",
+        "title=\"Ver Universidad ICESI\"",
+        "title=\"Ver el proyecto Enterprise Architectural Migration | ClientFy\"",
+        "title=\"Ver código fuente del proyecto Enterprise Architectural Migration | ClientFy\"",
+        "title=\"Ver el proyecto EdutekaLab | AI-Powered Educational Platform\"",
+        "title=\"Ver código fuente del proyecto EdutekaLab | AI-Powered Educational Platform\""
+      ],
+      "projectTagsText": [
+        {
+          "textContent": "Node.jsNestJSMicroservicesDevOpsCI/CD",
+          "innerText": "Node.js NestJS Microservices DevOps CI/CD"
+        },
+        {
+          "textContent": "ReactAI IntegrationSaaSEducation TechGamification",
+          "innerText": "React AI Integration SaaS Education Tech Gamification"
+        }
+      ],
+      "telHrefs": [
+        "tel:+57 3053483248"
+      ],
+      "emptyHrefs": [
+        "ClientFy",
+        "Polux Apps",
+        "Universidad del Valle",
+        "Universidad ICESI"
+      ],
+      "pdfLinkA11y": "- link \"Download CV as PDF\":\n  - /url: /pdf/cv.pdf\n  - img",
+      "heroLinksA11y": 2,
+      "heroAria": "- heading \"Oscar Santiago Vélez Muñoz\" [level=1]\n- heading \"Senior Software Engineer | Backend & Full-Stack Development\" [level=2]\n- img\n- text: Cali, Valle del Cauca\n- link \"Mail Icon\":\n  - /url: mailto:osanvem@gmail.com\n  - img \"Mail Icon\"\n- link \"Phone Icon\":\n  - /url: tel:+57 3053483248\n  - img \"Phone Icon\"\n- link \"LinkedIn\":\n  - /url: https://linkedin.com/in/oscar-santiago-velez-mu%C3%B1oz-875894115\n  - img \"LinkedIn\"\n- link \"GitHub\":\n  - /url: https://github.com/ossavemu\n  - img \"GitHub\"\n- link \"Download CV as PDF\":\n  - /url: /pdf/cv.pdf\n  - img\n- figure:\n  - img \"Oscar Santiago Vélez Muñoz\"",
+      "switcherA11y": "- button \"EN\":\n  - text: EN\n  - img",
+      "overflowX1440": 0,
+      "scrollContainers": {
+        "html": "auto",
+        "body": "auto",
+        "bodyBgAttachment": "fixed",
+        "htmlBg": "rgba(0, 0, 0, 0)",
+        "overscroll": "auto"
+      },
+      "palette": {
+        "openedWithMetaK": true,
+        "items": [
+          "Export as PDF",
+          "Visit LinkedIn",
+          "Visit GitHub"
+        ],
+        "sections": [
+          "Actions",
+          "Social"
+        ],
+        "footer": "↩ to select  ↑ ↓ to navigate  Cmd + K Escape to close",
+        "empty": "No commands found",
+        "wrongLang": [],
+        "navigatedTo": "no section commands in palette"
+      },
+      "languageSwitch": {
+        "from": "https://portfolio-os-pi.vercel.app/",
+        "to": "https://portfolio-os-pi.vercel.app/",
+        "htmlLangAfter": "en",
+        "switched": false,
+        "firstVisibleH2": "Senior Software Engineer | Backend & Full-Stack Development"
+      },
+      "consoleIssues": [],
+      "overflowX375": 0,
+      "mobileWideElements": [],
+      "mobilePaletteButtonClick": "BLOCKED: locator.click: Timeout 3000ms exceeded.",
+      "mobilePaletteOpens": false,
+      "mobileConsoleIssues": [],
+      "printVisibleNoPrint": [
+        "language-toast"
+      ]
+    },
+    "es": {
+      "htmlLang": "es",
+      "title": "Portafolio de Oscar Santiago Vélez Muñoz - Ingeniero de Software Senior | Desarrollo Backend & Full-Stack",
+      "bodyTextStart": "ES | 🌐 | Haz clic en el icono del globo para cambiar idioma | Oscar Santiago Vélez Muñoz | Ingeniero de Software Senior | Desar",
+      "helperTextInBody": [
+        "Haz clic en el icono",
+        "Pulsa Cmd"
+      ],
+      "wrongLanguageStrings": [
+        "title=\"Switch Language / Cambiar Idioma\""
+      ],
+      "projectTagsText": [
+        {
+          "textContent": "Node.jsNestJSMicroserviciosDevOpsCI/CD",
+          "innerText": "Node.js NestJS Microservicios DevOps CI/CD"
+        },
+        {
+          "textContent": "ReactIntegración IASaaSEdTechGamificación",
+          "innerText": "React Integración IA SaaS EdTech Gamificación"
+        }
+      ],
+      "telHrefs": [
+        "tel:+57 3053483248"
+      ],
+      "emptyHrefs": [
+        "ClientFy",
+        "Polux Apps",
+        "Universidad del Valle",
+        "Universidad ICESI"
+      ],
+      "pdfLinkA11y": "- link \"Descargar CV como PDF\":\n  - /url: /pdf/cv.pdf\n  - img",
+      "heroLinksA11y": 2,
+      "heroAria": "- heading \"Oscar Santiago Vélez Muñoz\" [level=1]\n- heading \"Ingeniero de Software Senior | Desarrollo Backend & Full-Stack\" [level=2]\n- img\n- text: Cali, Valle del Cauca\n- link \"Mail Icon\":\n  - /url: mailto:osanvem@gmail.com\n  - img \"Mail Icon\"\n- link \"Phone Icon\":\n  - /url: tel:+57 3053483248\n  - img \"Phone Icon\"\n- link \"LinkedIn\":\n  - /url: https://linkedin.com/in/oscar-santiago-velez-mu%C3%B1oz-875894115\n  - img \"LinkedIn\"\n- link \"GitHub\":\n  - /url: https://github.com/ossavemu\n  - img \"GitHub\"\n- link \"Descargar CV como PDF\":\n  - /url: /pdf/cv.pdf\n  - img\n- figure:\n  - img \"Oscar Santiago Vélez Muñoz\"",
+      "switcherA11y": "- button \"ES\":\n  - text: ES\n  - img",
+      "overflowX1440": 0,
+      "scrollContainers": {
+        "html": "auto",
+        "body": "auto",
+        "bodyBgAttachment": "fixed",
+        "htmlBg": "rgba(0, 0, 0, 0)",
+        "overscroll": "auto"
+      },
+      "palette": {
+        "openedWithMetaK": true,
+        "items": [
+          "Exportar como PDF",
+          "Visitar LinkedIn",
+          "Visitar GitHub"
+        ],
+        "sections": [
+          "Acciones",
+          "Social"
+        ],
+        "footer": "↩ to select  ↑ ↓ to navigate  Cmd + K Escape to close",
+        "empty": "No commands found",
+        "wrongLang": [
+          "Social",
+          "↩ to select  ↑ ↓ to navigate  Cmd + K Escape to close",
+          "No commands found"
+        ],
+        "navigatedTo": "no section commands in palette"
+      },
+      "languageSwitch": {
+        "from": "https://portfolio-os-pi.vercel.app/es",
+        "to": "https://portfolio-os-pi.vercel.app/es/",
+        "htmlLangAfter": "es",
+        "switched": false,
+        "firstVisibleH2": "Ingeniero de Software Senior | Desarrollo Backend & Full-Stack"
+      },
+      "consoleIssues": [],
+      "overflowX375": 0,
+      "mobileWideElements": [],
+      "mobilePaletteButtonClick": "ok",
+      "mobilePaletteOpens": true,
+      "mobileConsoleIssues": [],
+      "printVisibleNoPrint": [
+        "language-toast"
+      ]
+    }
+  }
+}

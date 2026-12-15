@@ -1,0 +1,46 @@
+{
+  "en": {
+    "typeEnter": {
+      "hash": "#education",
+      "top": 84,
+      "focused": "education-title"
+    },
+    "activeAfterArrows": "Open GitHub",
+    "visibleRowsAfterReopen": 9,
+    "download": "Oscar Santiago Vélez Muñoz.pdf",
+    "buttonOpens": "visible",
+    "ariaExpanded": "true",
+    "focusAfterEscape": "palette-button",
+    "paletteLanguageSwitch": {
+      "url": "/es/#skills",
+      "lang": "es"
+    },
+    "firstTab": {
+      "id": "lang-switcher",
+      "ring": true
+    },
+    "consoleErrors": []
+  },
+  "es": {
+    "typeEnter": {
+      "hash": "#education",
+      "top": 84,
+      "focused": "education-title"
+    },
+    "activeAfterArrows": "Abrir GitHub",
+    "visibleRowsAfterReopen": 9,
+    "download": "Oscar Santiago Vélez Muñoz.pdf",
+    "buttonOpens": "visible",
+    "ariaExpanded": "true",
+    "focusAfterEscape": "palette-button",
+    "paletteLanguageSwitch": {
+      "url": "/#skills",
+      "lang": "en"
+    },
+    "firstTab": {
+      "id": "lang-switcher",
+      "ring": true
+    },
+    "consoleErrors": []
+  }
+}

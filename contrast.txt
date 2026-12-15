@@ -1,0 +1,21 @@
+PASS light Primary text on card               #1d1d1f on #d1d1d7  11.05:1
+PASS light Secondary text on card             #3a3a42 on #d1d1d7  7.40:1
+PASS light Tertiary text (dates) on card      #4b4b53 on #d1d1d7  5.67:1
+PASS light Secondary text in project cell     #3a3a42 on #ededf0  9.68:1
+PASS light Tag text on chip in cell           #3a3a42 on #eeeef1  9.75:1
+PASS light Skill chip text                    #1d1d1f on #d3d3d9  11.29:1
+PASS light Active badge                       #146c2e on #eef0f0  5.69:1
+PASS light Link/accent text on card           #004fa8 on #d1d1d7  5.14:1
+PASS dark  Primary text on card               #f5f5f7 on #1e2c3a  13.03:1
+PASS dark  Secondary text on card             #caccd7 on #1e2c3a  8.91:1
+PASS dark  Tertiary text (dates) on card      #aeb2bd on #1e2c3a  6.67:1
+PASS dark  Secondary text in project cell     #cbcdd7 on #212e3b  8.72:1
+PASS dark  Tag text on chip in cell           #cbcdd8 on #25313d  8.37:1
+PASS dark  Skill chip text                    #f5f5f7 on #23303c  12.42:1
+PASS dark  Active badge                       #4cd471 on #203138  7.00:1
+PASS dark  Link/accent text on card           #5eb0ff on #1e2c3a  6.17:1
+PASS light Toolbar label on glass             #1d1d1f on #9e9eac  6.36:1
+PASS dark  Toolbar label on glass             #f5f5f7 on #2f4a5e  8.56:1
+PASS light White on Download CV button        #ffffff on #0071e3  4.70:1
+PASS light White on Download CV button        #ffffff on #0062c4  5.93:1
+PASS dark  White on Download CV button        #ffffff on #0067d6  5.37:1

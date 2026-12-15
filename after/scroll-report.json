@@ -1,0 +1,36 @@
+{
+  "chromium": {
+    "styles": {
+      "htmlOverflowY": "visible",
+      "bodyOverflowY": "visible",
+      "bodyIsScrollContainer": false,
+      "bodyBackgroundAttachment": "scroll",
+      "htmlBackgroundColor": "rgb(199, 214, 255)"
+    },
+    "scrollYAfterPastTop": 0,
+    "scrollYAfterPastBottom": 1651,
+    "maxScroll": 1651,
+    "backgroundIdenticalAtEveryScrollPosition": true,
+    "distinctBackgroundSamples": "1 of 8",
+    "cardShiftFrames": 0,
+    "maxCardShiftPx": 0,
+    "scrollYNeverNegativeOrBeyondMax": true
+  },
+  "webkit": {
+    "styles": {
+      "htmlOverflowY": "visible",
+      "bodyOverflowY": "visible",
+      "bodyIsScrollContainer": false,
+      "bodyBackgroundAttachment": "scroll",
+      "htmlBackgroundColor": "rgb(199, 214, 255)"
+    },
+    "scrollYAfterPastTop": 0,
+    "scrollYAfterPastBottom": 1651,
+    "maxScroll": 1651,
+    "backgroundIdenticalAtEveryScrollPosition": true,
+    "distinctBackgroundSamples": "1 of 8",
+    "cardShiftFrames": 0,
+    "maxCardShiftPx": 0,
+    "scrollYNeverNegativeOrBeyondMax": true
+  }
+}
