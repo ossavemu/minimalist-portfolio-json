@@ -37,24 +37,11 @@
       "highlights": []
     },
     {
-      "name": "ClientFy",
-      "position": "Arquitecto de Software Líder (Freelance)",
-      "url": "",
-      "startDate": "2024-09-01",
-      "endDate": null,
-      "summary": "Lideré la migración exitosa de una aplicación empresarial monolítica a una arquitectura de microservicios escalable. Implementé un pipeline de CI/CD robusto y una cultura DevOps, reduciendo significativamente los tiempos de despliegue.",
-      "highlights": [
-        "Diseñé servicios backend usando Node.js y NestJS.",
-        "Mejoré el rendimiento y la flexibilidad del sistema.",
-        "Optimicé la entrega de valor a los usuarios finales."
-      ]
-    },
-    {
       "name": "Polux Apps",
       "position": "Desarrollador Web Frontend",
       "url": "",
       "startDate": "2021-10-01",
-      "endDate": null,
+      "endDate": "2026-01-31",
       "summary": "Desarrollé y mantuve interfaces de usuario responsivas y de alto rendimiento para aplicaciones web empresariales usando Vue.js. Desplegué y gestioné servicios en Amazon Web Services (AWS).",
       "highlights": [
         "Integré componentes frontend con servicios backend mediante APIs REST.",
@@ -66,7 +53,7 @@
       "position": "Docente Universitario",
       "url": "",
       "startDate": "2024-01-01",
-      "endDate": null,
+      "endDate": "2026-08-31",
       "summary": "Instruí a más de 1,000 estudiantes en cursos fundamentales y avanzados de programación, desarrollo web y arquitectura de software. Diseñé planes de estudio enfocados en tecnologías emergentes como IA y computación en la nube.",
       "highlights": []
     },
@@ -215,9 +202,9 @@
   "references": [],
   "projects": [
     {
-      "name": "Migración de Arquitectura Empresarial | ClientFy",
+      "name": "Plataforma ClientFy | Proyecto Freelance de Arquitectura",
       "isActive": true,
-      "description": "Reestructuré un sistema monolítico heredado para mejorar la escalabilidad y el rendimiento, liderando la transición a una arquitectura de microservicios e implementando un pipeline DevOps completo.",
+      "description": "Proyecto freelance como arquitecto de software líder (sep. 2024 – dic. 2025): migré la aplicación empresarial monolítica del cliente a microservicios y monté su pipeline de CI/CD, reduciendo los tiempos de despliegue. La plataforma está en producción.",
       "highlights": [
         "Node.js",
         "NestJS",

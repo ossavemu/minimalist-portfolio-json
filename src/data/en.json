@@ -37,24 +37,11 @@
       "highlights": []
     },
     {
-      "name": "ClientFy",
-      "position": "Lead Software Architect (Freelance)",
-      "url": "",
-      "startDate": "2024-09-01",
-      "endDate": null,
-      "summary": "Led the successful migration of a monolithic enterprise application to a scalable microservices architecture. Implemented a robust CI/CD pipeline and DevOps culture, significantly reducing deployment times.",
-      "highlights": [
-        "Architected backend services using Node.js and NestJS.",
-        "Improved system performance and flexibility.",
-        "Enhanced value delivery to end-users."
-      ]
-    },
-    {
       "name": "Polux Apps",
       "position": "Frontend Web Developer",
       "url": "",
       "startDate": "2021-10-01",
-      "endDate": null,
+      "endDate": "2026-01-31",
       "summary": "Developed and maintained responsive, high-performance user interfaces for enterprise web applications using Vue.js. Deployed and managed services on Amazon Web Services (AWS).",
       "highlights": [
         "Integrated frontend components with backend services via REST APIs.",
@@ -66,7 +53,7 @@
       "position": "University Professor",
       "url": "",
       "startDate": "2024-01-01",
-      "endDate": null,
+      "endDate": "2026-08-31",
       "summary": "Instructed over 1,000 students in foundational and advanced courses on programming, web development, and software architecture. Designed curricula focused on emerging technologies like AI and cloud computing.",
       "highlights": []
     },
@@ -215,9 +202,9 @@
   "references": [],
   "projects": [
     {
-      "name": "Enterprise Architectural Migration | ClientFy",
+      "name": "ClientFy Platform | Freelance Architecture Project",
       "isActive": true,
-      "description": "Overhauled a legacy monolithic system to improve scalability and performance by leading the transition to a microservices architecture and implementing a full DevOps pipeline.",
+      "description": "Freelance project as lead software architect (Sep 2024 – Dec 2025): migrated the client's monolithic enterprise application to microservices and set up its CI/CD pipeline, reducing deployment times. The platform runs in production.",
       "highlights": [
         "Node.js",
         "NestJS",
