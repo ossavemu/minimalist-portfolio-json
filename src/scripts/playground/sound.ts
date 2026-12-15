@@ -163,6 +163,14 @@ export function createSound(isEnabled: () => boolean) {
   };
 
   return {
+    /** The shared audio graph, for the background music. */
+    output() {
+      try {
+        return audio();
+      } catch {
+        return null;
+      }
+    },
     play(name: SoundName) {
       if (!isEnabled()) return;
       try {

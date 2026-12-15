@@ -16,7 +16,9 @@ const fillRules = (rule: string) =>
     .replace('{critical}', String(BATTLE.CRITICAL_MULTIPLIER))
     .replace('{retryHp}', String(BATTLE.RETRY_MIN_HP))
     .replace('{retryHeals}', String(BATTLE.RETRY_MIN_HEALS))
-    .replace('{choices}', String(PERK.CHOICES));
+    .replace('{choices}', String(PERK.CHOICES))
+    .replace('{phaseAt}', String(BATTLE.PHASE_AT * 100))
+    .replace('{phaseHeal}', String(BATTLE.PHASE_HEAL * 100));
 const quizTitle = battle.quiz.title.replace('{multiplier}', String(BATTLE.QUIZ_MULTIPLIER));
 const quizPrompt = fillRules(battle.quiz.prompt);
 const actions = [
@@ -24,6 +26,7 @@ const actions = [
   { id: 'defend', icon: '🧪', label: battle.defend },
   { id: 'heal', icon: '☕', label: battle.heal },
   { id: 'special', icon: '🌀', label: battle.special },
+  { id: 'super', icon: '✨', label: battle.superLabel },
 ] as const;
 ---
 
@@ -39,7 +42,7 @@ const actions = [
 
       <dl class="stats" data-stats aria-live="polite">
         {
-          (['runs', 'wins', 'deaths', 'best', 'winRate'] as const).map((key) => (
+          (['runs', 'wins', 'deaths', 'best', 'winRate', 'claude'] as const).map((key) => (
             <div>
               <dt>{battle.stats[key]}</dt>
               <dd data-stat-value={key}>{battle.stats.none}</dd>
@@ -93,7 +96,7 @@ const actions = [
         <div class="actions" role="group" aria-label={battle.actions}>
           {
             actions.map(({ id, icon, label }) => (
-              <button type="button" class="action" data-action={id}>
+              <button type="button" class="action" data-action={id} hidden={id === 'super'}>
                 <span class="action-icon" aria-hidden="true">{icon}</span>
                 <span class="action-label">{label}</span>
                 <span class="action-stat" data-stat></span>
@@ -255,7 +258,7 @@ const actions = [
 
   .stats {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 8px;
   }
 
@@ -407,6 +410,11 @@ const actions = [
     font-weight: 600;
   }
 
+  .skills-list :global(.skill-chip.super) {
+    background: linear-gradient(90deg, rgba(255, 159, 10, 0.22), rgba(255, 55, 95, 0.18));
+    box-shadow: inset 0 0 0 1px rgba(255, 159, 10, 0.55);
+  }
+
   .perk-options {
     display: grid;
     gap: 10px;
@@ -527,6 +535,18 @@ const actions = [
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
+  }
+
+  .actions:has(.action[data-action='super']:not([hidden])) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .action[hidden] {
+    display: none;
+  }
+
+  .action[data-action='super'] {
+    border-color: rgba(255, 159, 10, 0.55);
   }
 
   .action {
@@ -902,7 +922,8 @@ const actions = [
       grid-template-columns: 1fr;
     }
 
-    .actions {
+    .actions,
+    .actions:has(.action[data-action='super']:not([hidden])) {
       grid-template-columns: repeat(2, 1fr);
     }
 

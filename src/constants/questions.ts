@@ -1,9 +1,10 @@
 import type { BossKey } from './playground';
+import { SENIOR_BANK } from './questions-senior';
 
 /** [question, right answer, wrong answer, wrong answer, wrong answer]. The UI shuffles the answers. */
-type Entry = readonly [question: string, right: string, wrong1: string, wrong2: string, wrong3: string];
+export type Entry = readonly [question: string, right: string, wrong1: string, wrong2: string, wrong3: string];
 
-interface Bilingual {
+export interface Bilingual {
   en: Entry;
   es: Entry;
 }
@@ -15,12 +16,12 @@ export interface QuizQuestion {
 }
 
 /** Boss Rush quiz bank: one topic per boss, every question in both languages. */
-const BANK: Record<BossKey, readonly Bilingual[]> = {
+const BANK: Record<Exclude<BossKey, 'claudeCode'>, readonly Bilingual[]> = {
   // Software and Git
   mergeConflict: [
     {
-      en: ['Which command creates a new branch and switches to it?', 'git checkout -b', 'git branch -d', 'git merge --abort', 'git stash pop'],
-      es: ['¿Qué comando crea una rama nueva y se cambia a ella?', 'git checkout -b', 'git branch -d', 'git merge --abort', 'git stash pop'],
+      en: ['Which command creates a new branch and switches to it?', 'git checkout -b', 'git branch --delete', 'git merge --abort', 'git stash pop --index'],
+      es: ['¿Qué comando crea una rama nueva y se cambia a ella?', 'git checkout -b', 'git branch --delete', 'git merge --abort', 'git stash pop --index'],
     },
     {
       en: ['What does HTTP status 404 mean?', 'Not Found', 'Unauthorized', 'Internal Server Error', 'Moved Permanently'],
@@ -31,16 +32,16 @@ const BANK: Record<BossKey, readonly Bilingual[]> = {
       es: ['¿Qué estructura de datos es “último en entrar, primero en salir” (LIFO)?', 'Pila', 'Cola', 'Tabla hash', 'Grafo'],
     },
     {
-      en: ['What is the time complexity of binary search on a sorted array?', 'O(log n)', 'O(1)', 'O(n)', 'O(n²)'],
-      es: ['¿Cuál es la complejidad de la búsqueda binaria en un arreglo ordenado?', 'O(log n)', 'O(1)', 'O(n)', 'O(n²)'],
+      en: ['What is the time complexity of binary search on a sorted array?', 'O(log n)', 'O(1)', 'O(n)', 'O(n log n)'],
+      es: ['¿Cuál es la complejidad de la búsqueda binaria en un arreglo ordenado?', 'O(log n)', 'O(1)', 'O(n)', 'O(n log n)'],
     },
     {
       en: ['Which command shows the commit history?', 'git log', 'git push', 'git clone', 'git init'],
       es: ['¿Qué comando muestra el historial de commits?', 'git log', 'git push', 'git clone', 'git init'],
     },
     {
-      en: ['In CI/CD, what does “CI” stand for?', 'Continuous Integration', 'Code Inspection', 'Cloud Infrastructure', 'Commit Index'],
-      es: ['En CI/CD, ¿qué significa “CI”?', 'Integración continua', 'Inspección de código', 'Infraestructura en la nube', 'Índice de commits'],
+      en: ['In CI/CD, what does “CI” stand for?', 'Continuous Integration', 'Code Inspection', 'Cloud Infrastructure', 'Configuration Inventory'],
+      es: ['En CI/CD, ¿qué significa “CI”?', 'Integración continua', 'Inspección de código', 'Infraestructura en la nube', 'Inventario de configuración'],
     },
     {
       en: ['Which HTTP method is idempotent and usually replaces a whole resource?', 'PUT', 'POST', 'CONNECT', 'OPTIONS'],
@@ -51,19 +52,19 @@ const BANK: Record<BossKey, readonly Bilingual[]> = {
       es: ['¿Qué significa JSON?', 'JavaScript Object Notation', 'Java Standard Output Network', 'JSON Serialized Object Node', 'Joint Script Object Name'],
     },
     {
-      en: ['Which command uploads your local commits to a remote?', 'git push', 'git pull', 'git fetch', 'git commit'],
-      es: ['¿Qué comando sube tus commits locales a un remoto?', 'git push', 'git pull', 'git fetch', 'git commit'],
+      en: ['Which command uploads your local commits to a remote?', 'git push', 'git pull --rebase', 'git fetch', 'git commit'],
+      es: ['¿Qué comando sube tus commits locales a un remoto?', 'git push', 'git pull --rebase', 'git fetch', 'git commit'],
     },
     {
       en: ['Which command downloads remote changes without merging them?', 'git fetch', 'git pull', 'git push', 'git merge'],
       es: ['¿Qué comando descarga los cambios remotos sin fusionarlos?', 'git fetch', 'git pull', 'git push', 'git merge'],
     },
     {
-      en: ['What does git stash do?', 'Puts uncommitted changes aside for later', 'Deletes the last commit', 'Creates a tag', 'Renames the branch'],
-      es: ['¿Qué hace git stash?', 'Guarda aparte los cambios sin commit para después', 'Borra el último commit', 'Crea un tag', 'Renombra la rama'],
+      en: ['What does git stash do?', 'Puts uncommitted changes aside for later', 'Deletes the last commit and all its changes', 'Creates a tag', 'Renames the branch'],
+      es: ['¿Qué hace git stash?', 'Guarda los cambios sin commit para luego', 'Borra el último commit y todos sus cambios', 'Crea un tag', 'Renombra la rama'],
     },
     {
-      en: ['What does git revert do?', 'Creates a new commit that undoes an earlier one', 'Deletes a branch', 'Erases the whole history', 'Pushes to the remote'],
+      en: ['What does git revert do?', 'Adds a new commit that undoes an earlier one', 'Deletes a branch', 'Erases the whole history', 'Pushes to the remote'],
       es: ['¿Qué hace git revert?', 'Crea un commit nuevo que deshace uno anterior', 'Borra una rama', 'Borra todo el historial', 'Sube los cambios al remoto'],
     },
     {
@@ -71,20 +72,20 @@ const BANK: Record<BossKey, readonly Bilingual[]> = {
       es: ['¿Qué hace git rebase?', 'Reaplica commits sobre otra base', 'Borra ramas remotas', 'Crea un repositorio nuevo', 'Muestra el diff preparado'],
     },
     {
-      en: ['Which command unstages a file without losing your changes?', 'git restore --staged', 'git commit --amend', 'git push --force', 'git clean -f'],
-      es: ['¿Qué comando saca un archivo del staging sin perder tus cambios?', 'git restore --staged', 'git commit --amend', 'git push --force', 'git clean -f'],
+      en: ['Which command unstages a file without losing your changes?', 'git restore --staged', 'git commit --amend', 'git push --force-with-lease', 'git clean -f'],
+      es: ['¿Qué comando saca un archivo del staging sin perder tus cambios?', 'git restore --staged', 'git commit --amend', 'git push --force-with-lease', 'git clean -f'],
     },
     {
-      en: ['What does HTTP status 500 mean?', 'Internal Server Error', 'Not Found', 'Bad Request', 'Forbidden'],
-      es: ['¿Qué significa el código HTTP 500?', 'Error interno del servidor', 'No encontrado', 'Solicitud incorrecta', 'Prohibido'],
+      en: ['What does HTTP status 500 mean?', 'Internal Server Error', 'Not Found', 'Bad Request', 'HTTP Version Not Supported'],
+      es: ['¿Qué significa el código HTTP 500?', 'Error interno del servidor', 'No encontrado', 'Solicitud incorrecta', 'Versión de HTTP no soportada'],
     },
     {
-      en: ['What does HTTP status 429 mean?', 'Too Many Requests', 'Payment Required', 'Conflict', 'Not Acceptable'],
-      es: ['¿Qué significa el código HTTP 429?', 'Demasiadas solicitudes', 'Pago requerido', 'Conflicto', 'No aceptable'],
+      en: ['What does HTTP status 429 mean?', 'Too Many Requests', 'Payment Required', 'Conflict', 'Proxy Authentication Required'],
+      es: ['¿Qué significa el código HTTP 429?', 'Demasiadas solicitudes', 'Pago requerido', 'Conflicto', 'Se requiere autenticación del proxy'],
     },
     {
-      en: ['What does HTTP status 401 mean?', 'Unauthorized', 'Gone', 'Created', 'Gateway Timeout'],
-      es: ['¿Qué significa el código HTTP 401?', 'No autorizado', 'Ya no existe', 'Creado', 'Tiempo de espera del gateway'],
+      en: ['What does HTTP status 401 mean?', 'Unauthorized', 'Precondition Failed', 'Unsupported Media Type', 'Gateway Timeout'],
+      es: ['¿Qué significa el código HTTP 401?', 'No autorizado', 'Falló la precondición', 'Tipo de medio no soportado', 'Tiempo de espera del gateway'],
     },
     {
       en: ['Which HTTP method should only read data, never change it?', 'GET', 'POST', 'DELETE', 'PATCH'],
@@ -95,8 +96,8 @@ const BANK: Record<BossKey, readonly Bilingual[]> = {
       es: ['¿Qué estructura de datos es “primero en entrar, primero en salir” (FIFO)?', 'Cola', 'Pila', 'Árbol', 'Conjunto'],
     },
     {
-      en: ['What is the average lookup time in a hash table?', 'O(1)', 'O(n)', 'O(log n)', 'O(n log n)'],
-      es: ['¿Cuál es el tiempo promedio de búsqueda en una tabla hash?', 'O(1)', 'O(n)', 'O(log n)', 'O(n log n)'],
+      en: ['What is the average lookup time in a hash table?', 'O(1)', 'O(n²)', 'O(log n)', 'O(n log n)'],
+      es: ['¿Cuál es el tiempo promedio de búsqueda en una tabla hash?', 'O(1)', 'O(n²)', 'O(log n)', 'O(n log n)'],
     },
     {
       en: ['What is the worst-case time complexity of quicksort?', 'O(n²)', 'O(n log n)', 'O(n)', 'O(log n)'],
@@ -115,12 +116,12 @@ const BANK: Record<BossKey, readonly Bilingual[]> = {
       es: ['¿Qué cláusula de SQL filtra grupos después de GROUP BY?', 'HAVING', 'WHERE', 'LIMIT', 'ORDER BY'],
     },
     {
-      en: ['What does SQL stand for?', 'Structured Query Language', 'Simple Question Language', 'Sequential Query Logic', 'Standard Quick Lookup'],
-      es: ['¿Qué significa SQL?', 'Structured Query Language', 'Simple Question Language', 'Sequential Query Logic', 'Standard Quick Lookup'],
+      en: ['What does SQL stand for?', 'Structured Query Language', 'Simple Question Language', 'Sequential Query Logic', 'Standard Quick Lookup Language'],
+      es: ['¿Qué significa SQL?', 'Structured Query Language', 'Simple Question Language', 'Sequential Query Logic', 'Standard Quick Lookup Language'],
     },
     {
       en: ['What is a primary key?', 'A column that uniquely identifies each row', 'An encrypted password', 'The first table in a database', 'An index on every column'],
-      es: ['¿Qué es una llave primaria?', 'Una columna que identifica cada fila de forma única', 'Una contraseña cifrada', 'La primera tabla de la base', 'Un índice en todas las columnas'],
+      es: ['¿Qué es una llave primaria?', 'Una columna única que identifica cada fila', 'Una contraseña cifrada', 'La primera tabla de la base', 'Un índice en todas las columnas'],
     },
     {
       en: ['Which port does HTTPS use by default?', '443', '80', '22', '8080'],
@@ -132,47 +133,47 @@ const BANK: Record<BossKey, readonly Bilingual[]> = {
     },
     {
       en: ['What does DNS do?', 'Turns domain names into IP addresses', 'Encrypts web traffic', 'Assigns MAC addresses', 'Compresses web pages'],
-      es: ['¿Qué hace el DNS?', 'Convierte nombres de dominio en direcciones IP', 'Cifra el tráfico web', 'Asigna direcciones MAC', 'Comprime páginas web'],
+      es: ['¿Qué hace el DNS?', 'Traduce nombres de dominio a direcciones IP', 'Cifra el tráfico web', 'Asigna direcciones MAC', 'Comprime páginas web'],
     },
     {
       en: ['In JavaScript, what does typeof null return?', '"object"', '"null"', '"undefined"', '"number"'],
       es: ['En JavaScript, ¿qué devuelve typeof null?', '"object"', '"null"', '"undefined"', '"number"'],
     },
     {
-      en: ['In JavaScript, what does const guarantee?', 'The variable cannot be reassigned', 'The value is deeply immutable', 'The variable is global', 'The value is a number'],
-      es: ['En JavaScript, ¿qué garantiza const?', 'Que la variable no se puede reasignar', 'Que el valor es inmutable por completo', 'Que la variable es global', 'Que el valor es un número'],
+      en: ['In JavaScript, what does const guarantee?', 'The variable cannot be reassigned', 'The value is deeply immutable', 'The variable is global', 'The value is always a number or string'],
+      es: ['En JavaScript, ¿qué garantiza const?', 'Que la variable no se puede reasignar', 'Que el valor es inmutable por completo', 'Que la variable es global', 'Que el valor siempre es número o texto'],
     },
     {
-      en: ['Which language runs natively in every web browser?', 'JavaScript', 'Python', 'Java', 'C#'],
-      es: ['¿Qué lenguaje corre de forma nativa en todos los navegadores?', 'JavaScript', 'Python', 'Java', 'C#'],
+      en: ['Which language runs natively in every web browser?', 'JavaScript', 'Python', 'Java', 'Objective-C'],
+      es: ['¿Qué lenguaje corre de forma nativa en todos los navegadores?', 'JavaScript', 'Python', 'Java', 'Objective-C'],
     },
     {
       en: ['What does CSS stand for?', 'Cascading Style Sheets', 'Computer Style System', 'Creative Sheet Syntax', 'Colorful Style Scripts'],
       es: ['¿Qué significa CSS?', 'Cascading Style Sheets', 'Computer Style System', 'Creative Sheet Syntax', 'Colorful Style Scripts'],
     },
     {
-      en: ['What does API stand for?', 'Application Programming Interface', 'Automated Program Installer', 'Advanced Protocol Integration', 'Application Process Index'],
-      es: ['¿Qué significa API?', 'Application Programming Interface', 'Automated Program Installer', 'Advanced Protocol Integration', 'Application Process Index'],
+      en: ['What does API stand for?', 'Application Programming Interface', 'Automated Program Installer', 'Advanced Protocol Integration', 'Applied Programming Infrastructure'],
+      es: ['¿Qué significa API?', 'Application Programming Interface', 'Automated Program Installer', 'Advanced Protocol Integration', 'Applied Programming Infrastructure'],
     },
     {
       en: ['In semantic versioning, which number changes for a breaking change?', 'Major', 'Minor', 'Patch', 'Build'],
       es: ['En el versionado semántico, ¿qué número cambia con un cambio incompatible?', 'Mayor', 'Menor', 'Parche', 'Build'],
     },
     {
-      en: ['What is a race condition?', 'A bug that depends on the timing of concurrent work', 'A sorting algorithm', 'A network protocol', 'A CSS animation'],
-      es: ['¿Qué es una condición de carrera?', 'Un error que depende del orden de tareas concurrentes', 'Un algoritmo de ordenamiento', 'Un protocolo de red', 'Una animación de CSS'],
+      en: ['What is a race condition?', 'A bug caused by the timing of concurrent work', 'A sorting algorithm', 'A network protocol', 'A CSS animation'],
+      es: ['¿Qué es una condición de carrera?', 'Un error por el orden de tareas concurrentes', 'Un algoritmo de ordenamiento', 'Un protocolo de red', 'Una animación de CSS'],
     },
     {
-      en: ['In SOLID, what does the “S” stand for?', 'Single responsibility', 'Simple design', 'Separation of data', 'Secure by default'],
-      es: ['En SOLID, ¿qué significa la “S”?', 'Responsabilidad única', 'Diseño simple', 'Separación de datos', 'Seguro por defecto'],
+      en: ['In SOLID, what does the “S” stand for?', 'Single responsibility', 'Simple design', 'Separation of data and logic', 'Secure by default'],
+      es: ['En SOLID, ¿qué significa la “S”?', 'Responsabilidad única', 'Diseño simple', 'Separación de datos y lógica', 'Seguro por defecto'],
     },
     {
-      en: ['What does the DRY principle say?', 'Don’t repeat yourself', 'Deploy on Fridays', 'Document every line', 'Debug in production'],
-      es: ['¿Qué dice el principio DRY?', 'No te repitas', 'Despliega los viernes', 'Documenta cada línea', 'Depura en producción'],
+      en: ['What does the DRY principle say?', 'Don’t repeat yourself', 'Deploy on Fridays', 'Document every line', 'Debug right in production'],
+      es: ['¿Qué dice el principio DRY?', 'No te repitas', 'Despliega los viernes', 'Documenta cada línea', 'Depura directo en producción'],
     },
     {
       en: ['What does a Dockerfile describe?', 'The steps to build a container image', 'DNS records', 'Git hooks', 'A database schema'],
-      es: ['¿Qué describe un Dockerfile?', 'Los pasos para construir una imagen de contenedor', 'Registros DNS', 'Hooks de Git', 'Un esquema de base de datos'],
+      es: ['¿Qué describe un Dockerfile?', 'Pasos para construir una imagen de contenedor', 'Registros DNS', 'Hooks de Git', 'Un esquema de base de datos'],
     },
     {
       en: ['What is 5 in binary?', '101', '110', '111', '100'],
@@ -580,5 +581,6 @@ export function quizQuestions(language: 'en' | 'es'): Record<BossKey, QuizQuesti
     mergeConflict: pick(BANK.mergeConflict),
     memoryLeak: pick(BANK.memoryLeak),
     fridayDeploy: pick(BANK.fridayDeploy),
+    claudeCode: pick(SENIOR_BANK),
   };
 }

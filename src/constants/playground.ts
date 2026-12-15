@@ -1,4 +1,4 @@
-export type BossKey = 'mergeConflict' | 'memoryLeak' | 'fridayDeploy';
+export type BossKey = 'mergeConflict' | 'memoryLeak' | 'fridayDeploy' | 'claudeCode';
 
 /** A boss move. `power` is damage (hit, drain) and is ignored by charge and shield. */
 export interface BossMove {
@@ -13,13 +13,17 @@ export type BossPassive =
   /** The boss recovers `power` HP at the end of every turn. */
   | { kind: 'regen'; power: number }
   /** The boss's hits grow by `power` each time its pattern starts over. */
-  | { kind: 'escalate'; power: number };
+  | { kind: 'escalate'; power: number }
+  /** All three at once: repeated moves deal half, it regenerates `power` and its hits grow `power` per cycle. */
+  | { kind: 'agent'; power: number };
 
 export interface BossDefinition {
   key: BossKey;
   emoji: string;
   hp: number;
   passive: BossPassive;
+  /** Emergency rollback: the first time it drops to PHASE_AT of its HP or less, it recovers PHASE_HEAL of it. */
+  secondPhase?: boolean;
   /** Repeats forever, so the player can learn it. */
   pattern: readonly BossMove[];
 }
@@ -93,10 +97,71 @@ export const PERK_EMOJI: Record<PerkKey, string> = {
   tdd: '🔬',
 };
 
+export type SuperKey =
+  | 'flow'
+  | 'caffeine'
+  | 'relentlessCi'
+  | 'infiniteScale'
+  | 'jit'
+  | 'reverseEngineering'
+  | 'totalRefactor'
+  | 'zeroDay'
+  | 'multithread'
+  | 'atomicDeploy';
+
+export const SUPER_EMOJI: Record<SuperKey, string> = {
+  flow: '🌊',
+  caffeine: '💉',
+  relentlessCi: '🛡️',
+  infiniteScale: '📈',
+  jit: '⚡',
+  reverseEngineering: '🔍',
+  totalRefactor: '🧬',
+  zeroDay: '☢️',
+  multithread: '🧵',
+  atomicDeploy: '💣',
+};
+
+/**
+ * Super skills: once the first run is won, every run starts with one at random
+ * (the player cannot choose it and keeps it on a retry). Labels read these numbers.
+ */
+export const SUPER = {
+  /** flow: a critical hit stuns the boss (it loses its next move) and cuts Refactor's wait. */
+  FLOW_CUT: 2,
+  /** caffeine: coffee is free and the next right answers deal ×MULTIPLIER; a miss meanwhile ends it and hurts. */
+  CAFFEINE_HITS: 2,
+  CAFFEINE_MULTIPLIER: 2,
+  CAFFEINE_PAIN: 5,
+  /** relentlessCi: blocking a big hit stores this share of it, added after multipliers to the next right answer. */
+  CI_SHARE: 0.25,
+  /** infiniteScale: the combo never resets on a critical, each one +STEP; a miss with the combo on hurts. */
+  SCALE_STEP: 0.25,
+  SCALE_PAIN: 10,
+  /** jit: +1 base damage per SECONDS_PER_POINT left on the clock (up to MAX); a wrong answer heals the boss. */
+  JIT_SECONDS_PER_POINT: 2,
+  JIT_MAX: 4,
+  JIT_BOSS_HEAL: 8,
+  /** totalRefactor: a right Refactor heals a share of its damage and adds COMBO points; a wrong one waits PAIN turns more. */
+  TOTAL_REFACTOR_HEAL: 0.5,
+  TOTAL_REFACTOR_COMBO: 2,
+  TOTAL_REFACTOR_PAIN: 2,
+  /** zeroDay: once per boss at AT HP or less, a SECONDS-second question for Commit ×MULTIPLIER and +HEAL HP, or -PAIN HP. */
+  ZERO_DAY_AT: 15,
+  ZERO_DAY_SECONDS: 5,
+  ZERO_DAY_MULTIPLIER: 4,
+  ZERO_DAY_HEAL: 15,
+  ZERO_DAY_PAIN: 10,
+  /** multithread: a second right Commit in a row hits twice (ignoring the repeat penalty) and cuts Refactor's wait. */
+  MULTITHREAD_CUT: 2,
+} as const;
+
 /** The numbers behind each skill. Labels read them through the same names. */
 export const PERK = {
   /** Skills offered after a boss; the player keeps one. */
   CHOICES: 3,
+  /** Skills a run can hold: one after boss 1 and one after boss 2, never one after boss 3. */
+  MAX_PER_RUN: 2,
   /** secondChance: wrong answers you may retry, per run. */
   SECOND_CHANCES: 3,
   /** execute: a boss at or below this share of its max HP (rounded down) dies to your next hit. */
@@ -175,6 +240,35 @@ export const BATTLE = {
   /** Pause between your move and the boss's move, so each one reads. */
   BOSS_DELAY_MS: 750,
   SPARKLES: 10,
+  /** Emergency rollback threshold and heal, as shares of the boss's max HP (both rounded down). Once per fight. */
+  PHASE_AT: 0.1,
+  PHASE_HEAL: 0.6,
+  /** Wins (3-boss runs) after which every run ends against EXTRA_BOSS. */
+  EXTRA_BOSS_UNLOCK_WINS: 1,
+  /**
+   * Fourth boss, missing from the first run and mandatory once unlocked. The
+   * player meets it with full HP and coffees and keeps the run's skills and
+   * super skill; a retry also starts full, without skills. Simulated at 75% of
+   * answers known: a fight with skills is won 22-60% depending on the super
+   * skill (40% on average, 15% with no super); after a retry without skills,
+   * 0-40%. A player who knows every answer still needs luck.
+   */
+  EXTRA_BOSS: {
+    key: 'claudeCode',
+    emoji: '🤖',
+    hp: 70,
+    passive: { kind: 'agent', power: 2 },
+    secondPhase: true,
+    pattern: [
+      { kind: 'hit', power: 10 },
+      { kind: 'drain', power: 8 },
+      { kind: 'shield', power: 0 },
+      { kind: 'charge', power: 0 },
+      { kind: 'hit', power: 24 },
+      { kind: 'hit', power: 12 },
+      { kind: 'shield', power: 0 },
+    ],
+  } satisfies BossDefinition,
   BOSSES: [
     {
       key: 'mergeConflict',
@@ -205,6 +299,7 @@ export const BATTLE = {
       key: 'fridayDeploy',
       emoji: '🔥',
       hp: 64,
+      secondPhase: true,
       passive: { kind: 'escalate', power: 3 },
       pattern: [
         { kind: 'hit', power: 8 },
