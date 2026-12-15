@@ -1,15 +1,16 @@
 ---
-import GitHub from '@/icons/GitHub.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
 import Section from '../Section.astro';
 import type { CV } from '@/cv';
-import { LANGUAGE_LABELS, SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
+import { CSS_CLASSES, FEATURED_PROJECTS, LANGUAGE_LABELS, SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
 
 interface Props {
   data: CV;
 }
 
 const { data } = Astro.props;
-const projects = data.projects;
+const featured = data.projects.slice(0, FEATURED_PROJECTS);
+const more = data.projects.slice(FEATURED_PROJECTS);
 const currentLang = toLanguage(Astro.currentLocale);
 const labels = LANGUAGE_LABELS[currentLang];
 ---
@@ -17,43 +18,57 @@ const labels = LANGUAGE_LABELS[currentLang];
 <Section id={SECTION_IDS.PROJECTS} title={SECTION_TITLES.PROJECTS[currentLang]}>
   <ul class="projects">
     {
-      projects.map(({ url, description, highlights, name, isActive, github }) => (
+      featured.map((project) => (
         <li>
-          <article>
-            <header>
-              <h3>
-                <a href={url} target="_blank" rel="noopener noreferrer" title={labels.viewProject(name)}>
-                  {name}
-                </a>
-              </h3>
-              {github && (
-                <a
-                  class="source no-print"
-                  href={github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={labels.viewSource(name)}
-                  title={labels.viewSource(name)}
-                >
-                  <GitHub />
-                </a>
-              )}
-            </header>
-            {isActive && <p class="badge">{labels.activeProject}</p>}
-            <p class="description">{description}</p>
-            <ul class="tags" aria-label={labels.technologies}>
-              {highlights.map((highlight) => (
-                <>
-                  <li>{highlight}</li>{' '}
-                </>
-              ))}
-            </ul>
-          </article>
+          <ProjectCard project={project} />
         </li>
       ))
     }
   </ul>
+
+  {
+    more.length > 0 && (
+      <>
+        <button class:list={['more', CSS_CLASSES.NO_PRINT]} type="button" data-projects-open aria-haspopup="dialog">
+          {labels.moreProjects(more.length)}
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <dialog class="sheet" data-projects-dialog aria-labelledby="more-projects-title">
+          <header class="sheet-header">
+            <h3 id="more-projects-title">{labels.moreProjectsTitle}</h3>
+            <button class="close" type="button" data-projects-close aria-label={labels.close} title={labels.close}>
+              <span aria-hidden="true">✕</span>
+            </button>
+          </header>
+          <ul class="projects sheet-body">
+            {
+              more.map((project) => (
+                <li>
+                  <ProjectCard project={project} />
+                </li>
+              ))
+            }
+          </ul>
+        </dialog>
+      </>
+    )
+  }
 </Section>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-projects-dialog]');
+  const openButton = document.querySelector<HTMLButtonElement>('[data-projects-open]');
+
+  if (dialog && openButton) {
+    openButton.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('[data-projects-close]')?.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog element itself.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>
 
 <style>
   .projects {
@@ -62,122 +77,126 @@ const labels = LANGUAGE_LABELS[currentLang];
     gap: 12px;
   }
 
-  article {
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 8px 14px;
+    border: 1px solid var(--cell-border);
+    border-radius: 999px;
+    background: var(--cell);
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+
+  .more:hover {
+    background: var(--control-hover);
+  }
+
+  .more:active {
+    transform: scale(0.97);
+  }
+
+  .more span {
+    transition: transform 0.2s var(--ease);
+  }
+
+  .more:hover span {
+    transform: translateX(3px);
+  }
+
+  .sheet {
+    width: min(760px, calc(100vw - 24px));
+    max-height: min(86vh, 900px);
+    padding: 0;
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    background: var(--card);
+    color: var(--label);
+    -webkit-backdrop-filter: blur(30px) saturate(1.5);
+    backdrop-filter: blur(30px) saturate(1.5);
+    box-shadow: var(--shadow);
+    overscroll-behavior: contain;
+  }
+
+  .sheet[open] {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    height: 100%;
-    padding: 16px;
-    border-radius: var(--radius-cell);
-    background: var(--cell);
-    border: 1px solid var(--cell-border);
+    animation: sheet-in 0.25s var(--ease);
   }
 
-  header {
+  .sheet::backdrop {
+    background: rgba(5, 10, 30, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .sheet-header {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
+    gap: 12px;
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid var(--separator);
   }
 
-  h3 {
-    font-size: 1rem;
-    line-height: 1.3;
-    font-weight: 600;
+  .sheet-header h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
   }
 
-  h3 a {
-    color: inherit;
-  }
-
-  .source {
-    flex-shrink: 0;
+  .close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 32px;
     height: 32px;
-    margin: -6px -6px 0 0;
+    border: 0;
     border-radius: 50%;
+    background: var(--chip);
     color: var(--label-2);
+    font-size: 0.875rem;
+    cursor: pointer;
   }
 
-  .source:hover {
+  .close:hover {
     background: var(--control-hover);
   }
 
-  .badge {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--success-fill);
-    color: var(--success-text);
-    font-size: 0.75rem;
-    font-weight: 600;
+  .sheet-body {
+    padding: 16px 20px 20px;
+    overflow-y: auto;
   }
 
-  .badge::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
+  :global(html:has(.sheet[open])) {
+    overflow: hidden;
   }
 
-  .description {
-    flex: 1;
-    font-size: 0.875rem;
-    line-height: 1.5;
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
   }
 
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .tags li {
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--chip);
-    color: var(--label-2);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.4;
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open],
+    .more,
+    .more span {
+      animation: none;
+      transition: none;
+    }
   }
 
   @media print {
     .projects {
       grid-template-columns: 1fr 1fr;
       gap: 8pt;
-    }
-
-    article {
-      padding: 0;
-      border: 0;
-      background: none;
-      gap: 3pt;
-    }
-
-    h3 {
-      font-size: 10.5pt;
-    }
-
-    .badge {
-      display: none;
-    }
-
-    .description {
-      font-size: 9.5pt;
-    }
-
-    .tags li {
-      padding: 0 4pt;
-      border: 1px solid var(--separator);
-      font-size: 8pt;
     }
   }
 </style>

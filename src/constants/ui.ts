@@ -53,3 +53,6 @@ export const SECTION_TITLES = {
 } as const;
 
 export type SectionKey = keyof typeof SECTION_IDS;
+
+/** How many projects the Projects section shows; the rest open in the "more projects" dialog. */
+export const FEATURED_PROJECTS = 2;
