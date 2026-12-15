@@ -1,7 +1,14 @@
 ---
 import Section from '@/components/Section.astro';
-import type { Language } from '@/constants';
-import { EXTERNAL_LINKS, LANGUAGE_LABELS } from '@/constants';
+import {
+  ASSETS,
+  COMPONENT_IDS,
+  EXTERNAL_LINKS,
+  LANGUAGE_LABELS,
+  PROFILE_PHOTO,
+  telHref,
+  toLanguage,
+} from '@/constants';
 import type { CV } from '@/cv';
 import Download from '@/icons/Download.astro';
 import GitHub from '@/icons/GitHub.astro';
@@ -17,13 +24,10 @@ interface Props {
 }
 
 const { data } = Astro.props;
-const { basics } = data;
-const { name, label, image, location, profiles, phone, email } = basics;
+const { name, label, location, profiles, phone, email } = data.basics;
 const { city, region } = location;
 
-// Get current language from Astro's i18n
-const currentLang = (Astro.currentLocale || 'en') as Language;
-const labels = LANGUAGE_LABELS[currentLang];
+const labels = LANGUAGE_LABELS[toLanguage(Astro.currentLocale)];
 
 const SOCIAL_ICONS: SocialIcon = {
   GitHub,
@@ -34,175 +38,265 @@ const SOCIAL_ICONS: SocialIcon = {
 const linkedInfo = profiles.find(({ network }) => network === 'LinkedIn');
 const linkedUrl = linkedInfo?.url;
 
-const printInfo = [email, phone, linkedUrl].filter(Boolean).join(' • ');
+const printInfo = [email, phone, linkedUrl ? decodeURI(linkedUrl) : undefined]
+  .filter(Boolean)
+  .join(' · ');
 ---
 
 <Section>
-  <div class="container">
+  <div class="hero">
+    <figure>
+      <img
+        src={PROFILE_PHOTO}
+        alt={labels.photoAlt(name)}
+        width="112"
+        height="112"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </figure>
     <div class="info">
       <h1>{name}</h1>
-      <h2>{label}</h2>
-      <span>
+      <p class="role">{label}</p>
+      <p class="location">
+        <span class="visually-hidden">{labels.location}: </span>
         <WorldMap />
         {city}, {region}
-      </span>
-      <footer class="print">
-        {printInfo}
-      </footer>
-      <footer class="no-print">
-        {
-          email && (
-            <a
-              href={`${EXTERNAL_LINKS.MAILTO_PREFIX}${email}`}
-              title={`${labels.sendEmail} ${name} al correo ${email}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Mail />
-            </a>
-          )
-        }
-        {
-          phone && (
-            <a
-              href={`${EXTERNAL_LINKS.TEL_PREFIX}${phone}`}
-              title={`${labels.callPhone} ${name} al número ${phone}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Phone />
-            </a>
-          )
-        }
-        {
-          profiles.map(({ network, url }) => {
-            const Icon = SOCIAL_ICONS[network];
-
-            return (
-              <a
-                href={url}
-                title={`${labels.visitProfile} ${name} en ${network}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Icon />
-              </a>
-            );
-          })
-        }
+      </p>
+      <p class="print print-contact">{printInfo}</p>
+      <div class="actions no-print">
         <a
-          id="download-pdf-hero"
-          href="/pdf/cv.pdf"
+          id={COMPONENT_IDS.DOWNLOAD_PDF}
+          class="primary"
+          href={ASSETS.CV_PDF}
           download={`${name}.pdf`}
-          title={currentLang === 'en'
-            ? 'Download CV as PDF'
-            : 'Descargar CV como PDF'}
-          target="_blank"
-          rel="noopener noreferrer"
+          aria-label={labels.downloadCVAria}
         >
           <Download />
+          <span>{labels.downloadCV}</span>
         </a>
-      </footer>
+        <ul class="contact" aria-label={labels.contact}>
+          {
+            email && (
+              <li>
+                <a
+                  class="icon-button"
+                  href={`${EXTERNAL_LINKS.MAILTO_PREFIX}${email}`}
+                  aria-label={labels.sendEmail(name, email)}
+                  title={labels.sendEmail(name, email)}
+                >
+                  <Mail />
+                </a>
+              </li>
+            )
+          }
+          {
+            phone && (
+              <li>
+                <a
+                  class="icon-button"
+                  href={telHref(phone)}
+                  aria-label={labels.callPhone(name, phone)}
+                  title={labels.callPhone(name, phone)}
+                >
+                  <Phone />
+                </a>
+              </li>
+            )
+          }
+          {
+            profiles.map(({ network, url }) => {
+              const Icon = SOCIAL_ICONS[network];
+              return (
+                <li>
+                  <a
+                    class="icon-button"
+                    href={url}
+                    aria-label={labels.visitProfile(name, network)}
+                    title={labels.visitProfile(name, network)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {typeof Icon === 'function' ? <Icon /> : network}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
     </div>
-    <figure>
-      <img src={image} alt={name} />
-    </figure>
   </div>
 </Section>
 
 <style>
-  .container {
+  .hero {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    gap: 28px;
+  }
+
+  figure {
+    flex-shrink: 0;
+  }
+
+  img {
+    display: block;
+    width: 112px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 4px rgba(255, 255, 255, 0.7),
+      0 8px 24px rgba(10, 20, 60, 0.22);
   }
 
   .info {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding-right: 32px;
+    gap: 6px;
+    min-width: 0;
   }
 
   h1 {
-    font-size: 2rem;
+    font-size: 2.125rem;
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.022em;
   }
 
-  h2 {
-    color: #444;
+  .role {
+    font-size: 1.0625rem;
+    line-height: 1.35;
     font-weight: 500;
-    font-size: 1.1rem;
-    text-wrap: balance;
+    color: var(--label-2);
   }
 
-  img {
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    width: 128px;
-    border-radius: 16px;
-  }
-
-  span {
-    color: #666;
+  .location {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-    letter-spacing: -0.05rem;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--label-3);
   }
 
-  footer {
-    color: #555;
-    font-size: 0.65rem;
+  .actions {
     display: flex;
-    gap: 4px;
-    margin-top: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
   }
 
-  footer a {
-    color: #777;
+  .contact {
+    display: flex;
+    gap: 8px;
+  }
+
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35);
+    transition:
+      background-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .primary:hover {
+    text-decoration: none;
+    background: var(--accent-fill-hover);
+  }
+
+  .primary:active {
+    transform: scale(0.97);
+  }
+
+  .icon-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #eee;
-    padding: 4px;
-    height: 32px;
-    width: 32px;
-    border-radius: 6px;
-    transition: all 0.3s ease;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--control);
+    color: var(--label);
+    transition:
+      background-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
   }
 
-  footer a:hover {
-    background: #eee;
-    border: 1px solid #ddd;
+  .icon-button:hover {
+    background: var(--control-hover);
+  }
+
+  .icon-button:active {
+    transform: scale(0.94);
+  }
+
+  .icon-button :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    img {
+      box-shadow:
+        0 0 0 4px rgba(255, 255, 255, 0.12),
+        0 8px 24px rgba(0, 0, 0, 0.45);
+    }
   }
 
   @media (width <= 700px) {
-    .container {
-      flex-direction: column-reverse;
+    .hero {
+      flex-direction: column;
+      text-align: center;
+      gap: 16px;
     }
 
     .info {
-      justify-content: center;
-      align-items: center;
-      padding-right: 0;
-      text-align: center;
-    }
-
-    figure {
-      display: flex;
-      justify-content: center;
       align-items: center;
     }
 
-    h2 {
-      text-wrap: balance;
+    h1 {
+      font-size: 1.75rem;
     }
 
-    figure {
-      margin: 0 auto;
+    .actions {
+      justify-content: center;
+    }
+  }
+
+  @media print {
+    .hero {
+      gap: 16pt;
+    }
+
+    img {
+      width: 72pt;
+      height: 72pt;
+      box-shadow: none;
+    }
+
+    h1 {
+      font-size: 20pt;
+    }
+
+    .role {
+      font-size: 11.5pt;
+    }
+
+    .print-contact {
+      font-size: 9.5pt;
+      color: var(--label-2);
+      margin-top: 4pt;
     }
   }
 </style>

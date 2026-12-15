@@ -1,25 +1,26 @@
 export const COMPONENT_IDS = {
-  LANGUAGE_MODAL: 'lang-modal',
   LANGUAGE_SWITCHER: 'lang-switcher',
-  LANGUAGE_TEXT: 'lang-text',
-  MODAL_BACKDROP: 'modal-backdrop',
-  BUTTON_EN: 'lang-en',
-  BUTTON_ES: 'lang-es',
+  PALETTE_BUTTON: 'palette-button',
+  HOTKEYPAD: 'hotkeypad',
+  HOTKEYPAD_FOOTER: 'hotkeypad-footer',
+  DOWNLOAD_PDF: 'download-pdf-hero',
 } as const;
 
 export const CSS_CLASSES = {
-  GLASS_BUTTON: 'glass-button',
-  LANGUAGE_MODAL: 'language-modal',
-  MODAL_BACKDROP: 'modal-backdrop',
-  MODAL_CONTENT: 'modal-content',
-  LANGUAGE_BUTTONS: 'language-buttons',
-  LANG_BUTTON: 'lang-button',
-  LANG_BUTTON_EN: 'lang-button-en',
-  LANG_BUTTON_ES: 'lang-button-es',
+  GLASS: 'glass',
   HIDDEN: 'hidden',
   VISIBLE: 'visible',
   NO_PRINT: 'no-print',
-  FLAG: 'flag',
+  PRINT: 'print',
+} as const;
+
+/** Anchor ids of the page sections. Same in every language so #anchors survive a language switch. */
+export const SECTION_IDS = {
+  ABOUT: 'about',
+  EXPERIENCE: 'experience',
+  EDUCATION: 'education',
+  PROJECTS: 'projects',
+  SKILLS: 'skills',
 } as const;
 
 export const SECTION_TITLES = {
@@ -28,7 +29,7 @@ export const SECTION_TITLES = {
     es: 'Sobre mí',
   },
   EXPERIENCE: {
-    en: 'Work Experience',
+    en: 'Work experience',
     es: 'Experiencia laboral',
   },
   EDUCATION: {
@@ -44,3 +45,5 @@ export const SECTION_TITLES = {
     es: 'Habilidades',
   },
 } as const;
+
+export type SectionKey = keyof typeof SECTION_IDS;

@@ -1,6 +1,5 @@
 ---
-import type { Language } from '@/constants';
-import { SECTION_TITLES } from '@/constants';
+import { SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
 import type { CV } from '@/cv';
 import CSS from '@/icons/css.astro';
 import Git from '@/icons/git.astro';
@@ -27,21 +26,21 @@ interface Props {
 
 const { data } = Astro.props;
 const skills = data.skills;
+const currentLang = toLanguage(Astro.currentLocale);
 
-// Get current language from Astro's i18n
-const currentLang = (Astro.currentLocale || 'en') as Language;
-
-const SKILLS_ICONS: Record<string, any> = {
-  HTML,
-  CSS,
+// Only skills with their own logo get an icon. Borrowed logos (a MySQL
+// icon on MongoDB, a Node icon on NestJS) were misleading, so they are gone.
+const SKILL_ICONS = {
+  HTML5: HTML,
+  CSS3: CSS,
   JavaScript,
   TypeScript,
   React,
-  Node,
+  'Node.js': Node,
   MySQL,
   Git,
   GitHub,
-  Next,
+  'Next.js': Next,
   Tailwind,
   Swift,
   SwiftUI,
@@ -49,73 +48,111 @@ const SKILLS_ICONS: Record<string, any> = {
   SQLite,
   PHP,
   Laravel,
-};
+} as const;
 
-// Map skill names to icon names
-const iconMap: Record<string, string> = {
-  Python: 'Python', // Need to create this icon
-  'Node.js': 'Node',
-  NestJS: 'Node', // Use Node icon for NestJS
-  'Express.js': 'Node', // Use Node icon for Express
-  'Prisma ORM': 'Node', // Use Node icon for Prisma
-  React: 'React',
-  'Vue.js': 'JavaScript', // Use JavaScript icon for Vue
-  JavaScript: 'JavaScript',
-  HTML5: 'HTML',
-  CSS3: 'CSS',
-  PostgreSQL: 'MySQL', // Use MySQL icon for PostgreSQL
-  MySQL: 'MySQL',
-  MongoDB: 'MySQL', // Use MySQL icon for MongoDB
-  Redis: 'MySQL', // Use MySQL icon for Redis
-  'Next.js': 'Next',
-  TypeScript: 'TypeScript',
-  PHP: 'PHP',
-  Laravel: 'Laravel',
-  Swift: 'Swift',
-  SwiftUI: 'SwiftUI',
-  Kotlin: 'Kotlin',
-  SQLite: 'SQLite',
-  Tailwind: 'Tailwind',
-  Git: 'Git',
-  GitHub: 'GitHub',
-};
+type SkillWithIcon = keyof typeof SKILL_ICONS;
+const hasIcon = (name: string): name is SkillWithIcon => name in SKILL_ICONS;
 ---
 
-<Section title={SECTION_TITLES.SKILLS[currentLang]}>
-  <ul>
+<Section id={SECTION_IDS.SKILLS} title={SECTION_TITLES.SKILLS[currentLang]}>
+  <dl>
     {
-      skills
-        .flatMap(({ keywords }) => keywords)
-        .map((name) => {
-          const iconName = iconMap[name] || null;
-          const Icon = iconName ? SKILLS_ICONS[iconName] : null;
-
-          return (
-            <li>
-              {Icon && <Icon />} <span>{name}</span>
-            </li>
-          );
-        })
+      skills.map(({ name: group, keywords }) => (
+        <div class="group">
+          <dt>{group}</dt>
+          <dd>
+            <ul>
+              {keywords.map((name) => {
+                const Icon = hasIcon(name) ? SKILL_ICONS[name] : null;
+                return (
+                  <>
+                    <li>
+                      {Icon && <Icon />}
+                      <span>{name}</span>
+                    </li>{' '}
+                  </>
+                );
+              })}
+            </ul>
+          </dd>
+        </div>
+      ))
     }
-  </ul>
+  </dl>
 </Section>
 
 <style>
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  dt {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--label-3);
+  }
+
+  dd {
+    margin: 0;
+  }
+
   ul {
-    display: inline-flex;
-    gap: 8px;
+    display: flex;
     flex-wrap: wrap;
+    gap: 6px;
   }
 
   li {
+    display: inline-flex;
     align-items: center;
-    background: #eee;
-    border-radius: 6px;
-    color: black;
-    display: flex;
-    font-size: 0.8rem;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--chip);
+    color: var(--label);
+    font-size: 0.875rem;
     font-weight: 500;
-    gap: 4px;
-    padding: 0.2rem 0.6rem;
+    line-height: 1.4;
+  }
+
+  li :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  @media (width <= 520px) {
+    .group {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+
+  @media print {
+    dl {
+      gap: 4pt;
+    }
+
+    .group {
+      grid-template-columns: 8rem 1fr;
+    }
+
+    li {
+      padding: 0 4pt;
+      border: 1px solid var(--separator);
+      font-size: 9pt;
+    }
+
+    li :global(svg) {
+      display: none;
+    }
   }
 </style>

@@ -8,7 +8,7 @@ This is a minimalist portfolio/CV website built with Astro that renders content 
 
 ## Core Architecture
 
-- **Data-driven approach**: CV content is stored in `cv.json` (Spanish) and `cv_english.json` (English) files
+- **Data-driven approach**: CV content is stored in `src/data/en.json` (English) and `src/data/es.json` (Spanish)
 - **TypeScript definitions**: `src/cv.d.ts` contains comprehensive type definitions for the CV schema
 - **Component structure**: Modular Astro components in `src/components/sections/` for each CV section (Hero, About, Experience, Education, Projects, Skills)
 - **Layout system**: Single layout in `src/layouts/Layout.astro` handles the overall page structure
@@ -35,9 +35,9 @@ npm run preview
 
 ## Key Files and Structure
 
-- `cv.json` / `cv_english.json`: Main data files containing all CV content
+- `src/data/en.json` / `src/data/es.json`: Main data files containing all CV content
 - `src/cv.d.ts`: TypeScript interfaces matching jsonresume.org schema
-- `src/pages/index.astro`: Main page that imports and renders all sections
+- `src/components/Portfolio.astro`: The page body shared by `src/pages/index.astro` and `src/pages/es/index.astro`
 - `src/components/sections/`: Individual CV sections as Astro components
 - `src/components/KeyboardManager.astro`: Handles keyboard shortcuts functionality
 - `src/icons/`: Technology and social media icons as Astro components
@@ -54,10 +54,14 @@ The CV data follows the jsonresume.org schema with TypeScript definitions. Key s
 ## Customization
 
 To customize the portfolio:
-1. Edit `cv.json` for Spanish content or `cv_english.json` for English
+1. Edit `src/data/es.json` for Spanish content or `src/data/en.json` for English
 2. Add new icons in `src/icons/` following existing patterns
 3. Modify section components in `src/components/sections/` to change layout
 4. Update TypeScript definitions in `src/cv.d.ts` if extending the schema
+
+## Design system
+
+`src/layouts/Layout.astro` holds the design tokens (light, dark, increased contrast, reduced transparency), the fixed background layer and the print stylesheet. Cards use a translucent material; Liquid Glass (`.glass`) is only for the floating toolbar and the command palette. Keep every text pair at WCAG AA (4.5:1) in both color schemes.
 
 ## Import Alias
 
@@ -66,20 +70,23 @@ The project uses `@/` for src directory imports, configured in `tsconfig.json`.
 ## Internationalization (i18n)
 
 The portfolio supports English and Spanish languages:
+- Routes: `/` (English) and `/es/` (Spanish), via Astro i18n (`astro.config.mjs`). Both pages render `src/components/Portfolio.astro`
 - Language data: `src/data/en.json` and `src/data/es.json`
-- Language utilities: `src/stores/languageStore.ts` (functional approach)
-- Data loader: `src/utils/cvData.ts`
-- Components: `LanguageModal.astro` and `LanguageSwitcher.astro`
-- URL-based switching: `?lang=en` or `?lang=es`
+- Data loader: `src/i18n.ts` (`getCVData`)
+- UI strings: every user-facing string lives in `LANGUAGE_LABELS` (`src/constants/languages.ts`), per language. Never hardcode a string in one language inside a component
+- Language switch: `src/components/Toolbar.astro` links to the other locale and keeps the current section as `#hash` (`src/utils/sections.ts`)
+- Command palette: `src/components/KeyboardManager.astro` (hotkeypad, bundled from npm)
+- Profile photo: one line in `src/constants/profile.ts` (`PROFILE_PHOTO`), file served from `public/`
 - All components accept `data: CV` props with proper TypeScript types
 
 ## Constants System
 
 All magic strings are eliminated using a centralized constants system:
 - `src/constants/languages.ts` - Language codes, labels, flags, and localized strings
+- `src/constants/profile.ts` - Profile photo path
 - `src/constants/storage.ts` - localStorage keys and values
-- `src/constants/ui.ts` - Component IDs, CSS classes, and section titles
-- `src/constants/urls.ts` - URL parameters, routes, external links, and meta defaults
+- `src/constants/ui.ts` - Component IDs, CSS classes, section ids and section titles
+- `src/constants/urls.ts` - Routes, external links, assets, meta defaults and `telHref` (E.164)
 - `src/constants/index.ts` - Unified export point
 
 **Always import from `@/constants` instead of using magic strings**

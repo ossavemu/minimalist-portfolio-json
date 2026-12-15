@@ -1,12 +1,11 @@
 {
   "basics": {
     "name": "Oscar Santiago Vélez Muñoz",
-    "label": "Ingeniero de Software Senior | Desarrollo Backend & Full-Stack",
-    "image": "/me.webp",
+    "label": "Líder de Ingeniería y Arquitecto de Software | Backend, Full-Stack e IA",
     "email": "osanvem@gmail.com",
     "phone": "+57 3053483248",
     "url": "https://portfolio-os-pi.vercel.app/",
-    "summary": "Ingeniero de Software Senior orientado a resultados con más de 4 años de experiencia, especializado en desarrollo backend (Node.js, Python), soluciones full-stack (React) y arquitectura en la nube. Experiencia comprobada en la migración de sistemas monolíticos a microservicios escalables, desarrollo de SDKs robustos y diseño de soluciones complejas de extracción de datos. Líder técnico y educador a nivel universitario con un historial de mentoría a equipos de alto rendimiento e impulso de mejores prácticas en entornos Agile y DevOps. Actualmente especializándome en web scraping, Python y el ecosistema de Cloudflare.",
+    "summary": "Líder de ingeniería y arquitecto de software con más de 5 años de experiencia construyendo productos backend (Node.js, Python) y full-stack (React, Vue) en la nube. Actualmente lidero la ingeniería de una empresa de software de salud, trabajando con estándares de interoperabilidad clínica (HL7/FHIR) en Azure, y trabajo con IA como base: flujos agénticos y revisión de código con IA son parte de mi entrega diaria. Experiencia comprobada migrando monolitos a microservicios, montando CI/CD y formando equipos, además de años como docente universitario. Abierto a proyectos bien definidos y pagados por entregable.",
     "location": {
       "address": "",
       "postalCode": "",
@@ -29,10 +28,19 @@
   },
   "work": [
     {
-      "name": "ClientFy",
-      "position": "Arquitecto de Software (Freelance)",
+      "name": "Nebula Medical",
+      "position": "Director de Desarrollo de Ingeniería",
       "url": "",
-      "startDate": "2024-01-01",
+      "startDate": "2025-08-01",
+      "endDate": null,
+      "summary": "Lidero la ingeniería de los productos de software de salud de la empresa: arquitectura, entrega y calidad de los servicios de la plataforma, incluida la interoperabilidad clínica (HL7/FHIR) en Azure. Introduje un flujo de trabajo con IA como base: desarrollo agéntico, revisión de código automatizada con IA y controles de calidad ejecutables.",
+      "highlights": []
+    },
+    {
+      "name": "ClientFy",
+      "position": "Arquitecto de Software Líder (Freelance)",
+      "url": "",
+      "startDate": "2024-09-01",
       "endDate": null,
       "summary": "Lideré la migración exitosa de una aplicación empresarial monolítica a una arquitectura de microservicios escalable. Implementé un pipeline de CI/CD robusto y una cultura DevOps, reduciendo significativamente los tiempos de despliegue.",
       "highlights": [
@@ -45,7 +53,7 @@
       "name": "Polux Apps",
       "position": "Desarrollador Web Frontend",
       "url": "",
-      "startDate": "2021-06-01",
+      "startDate": "2021-10-01",
       "endDate": null,
       "summary": "Desarrollé y mantuve interfaces de usuario responsivas y de alto rendimiento para aplicaciones web empresariales usando Vue.js. Desplegué y gestioné servicios en Amazon Web Services (AWS).",
       "highlights": [
@@ -63,11 +71,29 @@
       "highlights": []
     },
     {
+      "name": "UNAM",
+      "position": "Consultor",
+      "url": "",
+      "startDate": "2025-07-01",
+      "endDate": "2025-07-31",
+      "summary": "Trabajo por contrato con un equipo de biólogos que investiga nuevas variedades de maíz.",
+      "highlights": []
+    },
+    {
+      "name": "Business Market Finders",
+      "position": "Arquitecto de Software",
+      "url": "",
+      "startDate": "2025-06-01",
+      "endDate": "2025-07-31",
+      "summary": "Proyecto corto de arquitectura de software.",
+      "highlights": []
+    },
+    {
       "name": "Universidad ICESI",
       "position": "Supervisor Educativo y Desarrollador Principal",
       "url": "",
-      "startDate": "2023-01-01",
-      "endDate": "2023-12-31",
+      "startDate": "2023-08-01",
+      "endDate": "2024-11-30",
       "summary": "Lideré el ciclo de vida completo del desarrollo de EdutekaLab, una plataforma educativa con herramientas de IA. Dirigí iniciativas educativas para mejorar el rendimiento académico a través de la tecnología.",
       "highlights": [
         "Construido con React, Node.js y MySQL."
@@ -76,6 +102,16 @@
   ],
   "volunteer": [],
   "education": [
+    {
+      "institution": "Universidad del Valle",
+      "url": "",
+      "area": "Maestría en Filosofía (en curso)",
+      "studyType": "Maestría",
+      "startDate": "2025-07-01",
+      "endDate": null,
+      "score": "",
+      "courses": []
+    },
     {
       "institution": "Google Creative Campus & Unicafam",
       "url": "",
@@ -111,11 +147,68 @@
   "certificates": [],
   "publications": [],
   "skills": [
-    { "name": "Backend", "level": "", "keywords": ["Python", "Node.js", "NestJS", "Express.js", "Prisma ORM"] },
-    { "name": "Frontend", "level": "", "keywords": ["React", "Vue.js", "JavaScript", "HTML5", "CSS3"] },
-    { "name": "Bases de Datos", "level": "", "keywords": ["PostgreSQL", "MySQL", "MongoDB", "Redis"] },
-    { "name": "DevOps & Cloud", "level": "", "keywords": ["AWS", "Cloudflare", "Docker", "NGINX", "CI/CD"] },
-    { "name": "Web Scraping", "level": "", "keywords": ["Extracción de Datos", "Scripts de Automatización"] }
+    {
+      "name": "Desarrollo con IA",
+      "level": "",
+      "keywords": [
+        "Claude Code",
+        "Flujos agénticos",
+        "Integración de LLMs",
+        "HL7 / FHIR"
+      ]
+    },
+    {
+      "name": "Backend",
+      "level": "",
+      "keywords": [
+        "Python",
+        "Node.js",
+        "NestJS",
+        "Express.js",
+        "Prisma ORM"
+      ]
+    },
+    {
+      "name": "Frontend",
+      "level": "",
+      "keywords": [
+        "React",
+        "Vue.js",
+        "JavaScript",
+        "HTML5",
+        "CSS3"
+      ]
+    },
+    {
+      "name": "Bases de Datos",
+      "level": "",
+      "keywords": [
+        "PostgreSQL",
+        "MySQL",
+        "MongoDB",
+        "Redis"
+      ]
+    },
+    {
+      "name": "DevOps & Cloud",
+      "level": "",
+      "keywords": [
+        "AWS",
+        "Azure",
+        "Cloudflare",
+        "Docker",
+        "NGINX",
+        "CI/CD"
+      ]
+    },
+    {
+      "name": "Web Scraping",
+      "level": "",
+      "keywords": [
+        "Extracción de Datos",
+        "Scripts de Automatización"
+      ]
+    }
   ],
   "languages": [],
   "interests": [],
@@ -125,7 +218,13 @@
       "name": "Migración de Arquitectura Empresarial | ClientFy",
       "isActive": true,
       "description": "Reestructuré un sistema monolítico heredado para mejorar la escalabilidad y el rendimiento, liderando la transición a una arquitectura de microservicios e implementando un pipeline DevOps completo.",
-      "highlights": ["Node.js", "NestJS", "Microservicios", "DevOps", "CI/CD"],
+      "highlights": [
+        "Node.js",
+        "NestJS",
+        "Microservicios",
+        "DevOps",
+        "CI/CD"
+      ],
       "url": "https://github.com/ossavemu/clientfy-migration",
       "github": "https://github.com/ossavemu/clientfy-migration"
     },
@@ -133,7 +232,13 @@
       "name": "EdutekaLab | Plataforma Educativa con IA",
       "isActive": true,
       "description": "Desarrollé una plataforma SaaS integral para educadores, implementando funcionalidades para la planificación de lecciones, generación de rúbricas y gamificación mediante IA.",
-      "highlights": ["React", "Integración IA", "SaaS", "EdTech", "Gamificación"],
+      "highlights": [
+        "React",
+        "Integración IA",
+        "SaaS",
+        "EdTech",
+        "Gamificación"
+      ],
       "url": "https://github.com/ossavemu/edutekalab",
       "github": "https://github.com/ossavemu/edutekalab"
     }

@@ -20,22 +20,17 @@ This portfolio now supports both English and Spanish languages with a complete i
 - Language-based data retrieval
 - TypeScript support with proper CV types
 
-### 3. Language Modal (`src/components/LanguageModal.astro`)
-- First-visit language selection
-- Glassmorphism design
-- Accessible with backdrop click
-- Flag icons for better UX
+### 3. Toolbar (`src/components/Toolbar.astro`)
+- Floating Liquid Glass capsule with the language link and the command palette button
+- The language link is a real `<a href="/es/">` (works without JavaScript) labeled in the target language with a `lang` attribute
+- On click it carries the section on screen as `#hash`, so the reader keeps their place
 
-### 4. Language Switcher (`src/components/LanguageSwitcher.astro`)
-- Fixed position glass button
-- URL parameter-based switching
-- Globe icon with current language display
-- Mobile responsive
+### 4. Route-Based Languages
+- `/` is English and `/es/` is Spanish (Astro i18n routing, no `?lang=` parameter)
+- `<link rel="alternate" hreflang>` tags tie both versions together
 
-### 5. URL-Based Language Switching
-- Uses `?lang=en` or `?lang=es` parameters
-- Server-side language detection
-- Persistent across page reloads
+### 5. Localized UI strings
+- Every UI string (aria-labels, tooltips, palette, dates such as "Present"/"Actualidad") comes from `LANGUAGE_LABELS` in `src/constants/languages.ts`
 
 ## Data Structure
 - `src/data/en.json` - English CV data
@@ -58,15 +53,10 @@ All section components now accept properly typed `data: CV` props:
 - Strict TypeScript configuration maintained
 
 ## Usage
-1. First visit shows language selection modal
-2. Language choice is saved to localStorage
-3. Language switcher allows changing between EN/ES
-4. URL reflects current language selection
-5. All content updates dynamically
+1. The URL decides the language: `/` or `/es/`
+2. The toolbar link or the command palette (⌘K / Ctrl+K) switches language and keeps the current section
 
-## Glassmorphism Styling
-Applied to:
-- Language switcher button
-- Language selection modal
-- Uses backdrop-filter blur effects
-- Consistent design language throughout
+## Glass Styling
+- Liquid Glass (`.glass`) only on the floating toolbar and the command palette
+- Content cards use a translucent material with blur
+- Opaque fallbacks for Reduce Transparency and Increase Contrast

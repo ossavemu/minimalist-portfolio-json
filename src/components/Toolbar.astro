@@ -1,0 +1,130 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import {
+  COMPONENT_IDS,
+  CSS_CLASSES,
+  LANGUAGE_LABELS,
+  otherLanguage,
+  toLanguage,
+} from '@/constants';
+
+const currentLang = toLanguage(Astro.currentLocale);
+const targetLang = otherLanguage(currentLang);
+const labels = LANGUAGE_LABELS[currentLang];
+const switchUrl = getRelativeLocaleUrl(targetLang, '/');
+---
+
+<nav class={`toolbar ${CSS_CLASSES.GLASS} ${CSS_CLASSES.NO_PRINT}`} aria-label={labels.toolbar}>
+  <a
+    id={COMPONENT_IDS.LANGUAGE_SWITCHER}
+    href={switchUrl}
+    hreflang={targetLang}
+    lang={targetLang}
+    title={labels.switchToAria}
+  >
+    <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9.5"></circle>
+      <path d="M2.5 12h19"></path>
+      <path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5A14.5 14.5 0 0 1 12 2.5z"></path>
+    </svg>
+    <span>{labels.switchTo}</span>
+  </a>
+  <span class="divider" aria-hidden="true"></span>
+  <button
+    id={COMPONENT_IDS.PALETTE_BUTTON}
+    type="button"
+    aria-label={labels.openPalette}
+    title={labels.paletteShortcut}
+    aria-haspopup="dialog"
+  >
+    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 9a2 2 0 1 1 2 -2v10a2 2 0 1 1 -2 -2h10a2 2 0 1 1 -2 2v-10a2 2 0 1 1 2 2h-10"></path>
+    </svg>
+    <kbd class="shortcut">K</kbd>
+  </button>
+</nav>
+
+<script>
+  import { COMPONENT_IDS } from '@/constants';
+  import { withCurrentSection } from '@/utils/sections';
+
+  // Keep the reader's place when switching language: carry the section
+  // that is on screen over to the other language as a #hash.
+  const link = document.getElementById(COMPONENT_IDS.LANGUAGE_SWITCHER);
+  if (link instanceof HTMLAnchorElement) {
+    link.addEventListener('click', () => {
+      link.href = withCurrentSection(link.href);
+    });
+  }
+</script>
+
+<style>
+  .toolbar {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+  }
+
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--label);
+    font: 600 0.875rem/1 var(--font-text);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  button {
+    padding: 0 12px;
+  }
+
+  a:hover,
+  button:hover {
+    text-decoration: none;
+    background: var(--control-hover);
+  }
+
+  a:active,
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .divider {
+    width: 1px;
+    height: 20px;
+    background: var(--separator);
+  }
+
+  .shortcut {
+    font: 600 0.75rem/1 var(--font-mono);
+    color: var(--label-2);
+  }
+
+  @media (width <= 700px) {
+    .toolbar {
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+    }
+
+    .shortcut {
+      display: none;
+    }
+  }
+</style>
