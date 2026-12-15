@@ -35,7 +35,9 @@ const alternates = [LANGUAGES.EN, LANGUAGES.ES].map((lang) => ({
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonical} />
-    {alternates.map(({ lang, href }) => <link rel="alternate" hreflang={lang} href={href} />)}
+    {alternates.map(({ lang, href }) => (
+      <link rel="alternate" hreflang={lang} href={href} />
+    ))}
     <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
     <link rel="preload" as="image" href={PROFILE_PHOTO} />
 
@@ -68,12 +70,11 @@ const alternates = [LANGUAGES.EN, LANGUAGES.ES].map((lang) => ({
   :root {
     color-scheme: light dark;
 
-    --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
-      'Helvetica Neue', Arial, sans-serif;
-    --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
-      Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas,
-      'Liberation Mono', monospace;
+    --font-text:
+      -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-display:
+      -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 
     --canvas: #c7d6ff; /* html background: what shows during overscroll bounce */
     --label: #1d1d1f;
@@ -249,7 +250,8 @@ const alternates = [LANGUAGES.EN, LANGUAGES.ES].map((lang) => ({
   @media (max-width: 700px) {
     .backdrop {
       background-image: var(--veil), url('/bg-1280.webp');
-      background-image: var(--veil), image-set(url('/bg-1280.avif') type('image/avif'), url('/bg-1280.webp') type('image/webp'));
+      background-image:
+        var(--veil), image-set(url('/bg-1280.avif') type('image/avif'), url('/bg-1280.webp') type('image/webp'));
     }
   }
 
@@ -333,7 +335,9 @@ const alternates = [LANGUAGES.EN, LANGUAGES.ES].map((lang) => ({
     -webkit-backdrop-filter: blur(24px) saturate(1.6);
     backdrop-filter: blur(24px) saturate(1.6);
     border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
 
   @media (prefers-reduced-transparency: reduce) {

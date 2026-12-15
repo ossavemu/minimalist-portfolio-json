@@ -14,41 +14,35 @@ const labels = LANGUAGE_LABELS[toLanguage(Astro.currentLocale)];
 <article>
   <header>
     <h3>
-      {
-        url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" title={labels.viewProject(name)}>
-            {name}
-          </a>
-        ) : (
-          name
-        )
-      }
-    </h3>
-    {
-      github && (
-        <a
-          class="source no-print"
-          href={github}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={labels.viewSource(name)}
-          title={labels.viewSource(name)}
-        >
-          <GitHub />
+      {url ? (
+        <a href={url} target="_blank" rel="noopener noreferrer" title={labels.viewProject(name)}>
+          {name}
         </a>
-      )
-    }
+      ) : (
+        name
+      )}
+    </h3>
+    {github && (
+      <a
+        class="source no-print"
+        href={github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={labels.viewSource(name)}
+        title={labels.viewSource(name)}
+      >
+        <GitHub />
+      </a>
+    )}
   </header>
   {isActive && <p class="badge">{labels.activeProject}</p>}
   <p class="description">{description}</p>
   <ul class="tags" aria-label={labels.technologies}>
-    {
-      highlights.map((highlight) => (
-        <>
-          <li>{highlight}</li>{' '}
-        </>
-      ))
-    }
+    {highlights.map((highlight) => (
+      <>
+        <li>{highlight}</li>{' '}
+      </>
+    ))}
   </ul>
 </article>
 

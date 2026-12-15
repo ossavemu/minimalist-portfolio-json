@@ -24,14 +24,22 @@ npm run dev
 
 # Type checking and build
 pnpm build
-# or  
+# or
 npm run build
 
 # Preview production build
 pnpm preview
 # or
 npm run preview
+
+# Lint (oxlint) and format (oxfmt); CI-style checks without writing
+npm run lint
+npm run format
+npm run format:check
+npm run check:questions
 ```
+
+Lint rules live in `.oxlintrc.json` (correctness errors, suspicious warnings, `no-explicit-any` is an error); formatting in `.oxfmtrc.json` (single quotes, 120 columns, `.astro` included). Run `npm run format` and `npm run lint` before committing.
 
 ## Key Files and Structure
 
@@ -45,6 +53,7 @@ npm run preview
 ## Working with CV Data
 
 The CV data follows the jsonresume.org schema with TypeScript definitions. Key sections include:
+
 - `basics`: Personal information and contact details
 - `work`: Professional experience
 - `education`: Educational background
@@ -54,6 +63,7 @@ The CV data follows the jsonresume.org schema with TypeScript definitions. Key s
 ## Customization
 
 To customize the portfolio:
+
 1. Edit `src/data/es.json` for Spanish content or `src/data/en.json` for English
 2. Add new icons in `src/icons/` following existing patterns
 3. Modify section components in `src/components/sections/` to change layout
@@ -87,6 +97,7 @@ The project uses `@/` for src directory imports, configured in `tsconfig.json`.
 ## Internationalization (i18n)
 
 The portfolio supports English and Spanish languages:
+
 - Routes: `/` (English) and `/es/` (Spanish), via Astro i18n (`astro.config.mjs`). Both pages render `src/components/Portfolio.astro`
 - Language data: `src/data/en.json` and `src/data/es.json`
 - Data loader: `src/i18n.ts` (`getCVData`)
@@ -99,6 +110,7 @@ The portfolio supports English and Spanish languages:
 ## Constants System
 
 All magic strings are eliminated using a centralized constants system:
+
 - `src/constants/languages.ts` - Language codes, labels, flags, and localized strings
 - `src/constants/profile.ts` - Profile photo path
 - `src/constants/storage.ts` - localStorage keys and values

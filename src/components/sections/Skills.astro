@@ -56,28 +56,26 @@ const hasIcon = (name: string): name is SkillWithIcon => name in SKILL_ICONS;
 
 <Section id={SECTION_IDS.SKILLS} title={SECTION_TITLES.SKILLS[currentLang]}>
   <dl>
-    {
-      skills.map(({ name: group, keywords }) => (
-        <div class="group">
-          <dt>{group}</dt>
-          <dd>
-            <ul>
-              {keywords.map((name) => {
-                const Icon = hasIcon(name) ? SKILL_ICONS[name] : null;
-                return (
-                  <>
-                    <li>
-                      {Icon && <Icon />}
-                      <span>{name}</span>
-                    </li>{' '}
-                  </>
-                );
-              })}
-            </ul>
-          </dd>
-        </div>
-      ))
-    }
+    {skills.map(({ name: group, keywords }) => (
+      <div class="group">
+        <dt>{group}</dt>
+        <dd>
+          <ul>
+            {keywords.map((name) => {
+              const Icon = hasIcon(name) ? SKILL_ICONS[name] : null;
+              return (
+                <>
+                  <li>
+                    {Icon && <Icon />}
+                    <span>{name}</span>
+                  </li>{' '}
+                </>
+              );
+            })}
+          </ul>
+        </dd>
+      </div>
+    ))}
   </dl>
 </Section>
 

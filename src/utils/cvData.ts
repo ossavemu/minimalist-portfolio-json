@@ -6,5 +6,5 @@ import esData from '../data/es.json';
 import enData from '../data/en.json';
 
 export function getCVData(language: Language): CV {
-  return language === LANGUAGES.ES ? esData as CV : enData as CV;
+  return language === LANGUAGES.ES ? (esData as CV) : (enData as CV);
 }

@@ -54,6 +54,33 @@ function shuffle<T>(items: readonly T[]): T[] {
   return copy;
 }
 
+/** What the player has when a run starts; a boss's checkpoint starts from here. */
+const freshCheckpoint = () => ({
+  playerHp: BATTLE.PLAYER_HP as number,
+  healsLeft: BATTLE.HEALS_PER_RUN as number,
+  secondChancesLeft: 0,
+  backupUsed: false,
+});
+
+const isBig = (move: BossMove) => (move.kind === 'hit' || move.kind === 'drain') && move.power >= BATTLE.BIG_HIT;
+
+function shake(element: HTMLElement) {
+  if (prefersReducedMotion()) return;
+  element.classList.remove('shake');
+  void element.offsetWidth;
+  element.classList.add('shake');
+}
+
+/** A number that floats up from a fighter: damage, healing or a status. */
+function floatText(target: HTMLElement, value: string, tone: FloatTone) {
+  const node = document.createElement('span');
+  node.className = `float ${tone}`;
+  node.textContent = value;
+  node.setAttribute('aria-hidden', 'true');
+  target.appendChild(node);
+  window.setTimeout(() => node.remove(), 1100);
+}
+
 /**
  * Boss Rush: a turn-based fight against three bosses with fixed, repeating
  * patterns and one passive each. Commit and Refactor open a timed question
@@ -110,7 +137,10 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   let soundOn = readNumber(STORAGE_KEYS.BOSS_RUSH_SOUND) !== 0;
   const sound = createSound(() => soundOn);
   // Claude Code's fight has its own soundtrack; it follows the same sound toggle.
-  const music = createMusic(() => sound.output(), () => soundOn);
+  const music = createMusic(
+    () => sound.output(),
+    () => soundOn,
+  );
   const syncMusic = () => {
     const wanted = soundOn && phase === 'fight' && boss() === BATTLE.EXTRA_BOSS && !document.hidden;
     if (wanted) music.start();
@@ -168,12 +198,6 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   let overcharged = false;
   const stats = loadStats();
   // What the player had when the current boss started, so a retry starts from there.
-  const freshCheckpoint = () => ({
-    playerHp: BATTLE.PLAYER_HP as number,
-    healsLeft: BATTLE.HEALS_PER_RUN as number,
-    secondChancesLeft: 0,
-    backupUsed: false,
-  });
   let checkpoint = freshCheckpoint();
   // Questions not asked yet, per boss, so they do not repeat until all were seen.
   const questionDecks = new Map<BossKey, number[]>();
@@ -246,7 +270,8 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
    * quiz bonus or critical, TDD, then the shield unless a skill pierces it.
    */
   function damageOf(action: 'attack' | 'special', correct: boolean, mods: DamageMods = {}) {
-    let damage: number = action === 'special' ? BATTLE.SPECIAL : BATTLE.ATTACK + (has('linter') ? PERK.COMMIT_BONUS : 0);
+    let damage: number =
+      action === 'special' ? BATTLE.SPECIAL : BATTLE.ATTACK + (has('linter') ? PERK.COMMIT_BONUS : 0);
     if (primed) damage += PERK.BLOCK_ATTACK_BONUS;
     if (mods.fast) damage += PERK.FAST_BONUS;
     if (berserk()) damage += PERK.BERSERK_BONUS;
@@ -268,7 +293,6 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   const canRefactor = () => cooldown === 0 || has('technicalDebt');
 
   const canDefend = () => lastAction !== 'defend';
-  const isBig = (move: BossMove) => (move.kind === 'hit' || move.kind === 'drain') && move.power >= BATTLE.BIG_HIT;
 
   /** The coach's pick, plus a heads-up when the next right answer is a critical hit. */
   function suggestion(): { action: Action; tip: string } {
@@ -289,7 +313,8 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       if (canDefend()) return { action: 'defend', tip: fill(t.tips.block, { power: move.power, gain: gainPercent }) };
       return { action: 'attack', tip: t.tips.blockedAlready };
     }
-    if (playerHp <= BATTLE.PLAYER_HP * BATTLE.COACH_HEAL_AT && healsLeft > 0) return { action: 'heal', tip: t.tips.heal };
+    if (playerHp <= BATTLE.PLAYER_HP * BATTLE.COACH_HEAL_AT && healsLeft > 0)
+      return { action: 'heal', tip: t.tips.heal };
     if (move.kind === 'shield') return { action: cooldown === 0 ? 'special' : 'attack', tip: t.tips.shield };
     if (move.kind === 'charge') return { action: 'attack', tip: t.tips.charge };
     let tip = cooldown === 0 ? fill(t.tips.refactor, { multiplier: mult }) : fill(t.tips.commit, { multiplier: mult });
@@ -315,23 +340,6 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   }
 
   const MOVE_ICONS: Record<BossMove['kind'], string> = { hit: '⚔️', drain: '🩸', charge: '⚡', shield: '🛡️' };
-
-  function shake(element: HTMLElement) {
-    if (prefersReducedMotion()) return;
-    element.classList.remove('shake');
-    void element.offsetWidth;
-    element.classList.add('shake');
-  }
-
-  /** A number that floats up from a fighter: damage, healing or a status. */
-  function floatText(target: HTMLElement, value: string, tone: FloatTone) {
-    const node = document.createElement('span');
-    node.className = `float ${tone}`;
-    node.textContent = value;
-    node.setAttribute('aria-hidden', 'true');
-    target.appendChild(node);
-    window.setTimeout(() => node.remove(), 1100);
-  }
 
   function setBar(bar: HTMLElement, label: HTMLElement, value: number, max: number) {
     const ratio = Math.max(0, value) / max;
@@ -430,7 +438,11 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
               : fill(t.superStat.zeroDayWait, { at: SUPER.ZERO_DAY_AT });
           disabled ||= !zeroDayReady();
         } else if (kind === 'atomicDeploy') {
-          statText = overcharged ? t.superStat.atomicArmed : healsLeft > 0 ? t.superStat.atomicDeploy : t.superStat.atomicEmpty;
+          statText = overcharged
+            ? t.superStat.atomicArmed
+            : healsLeft > 0
+              ? t.superStat.atomicDeploy
+              : t.superStat.atomicEmpty;
           disabled ||= !overchargeReady();
         }
         const label = button.querySelector<HTMLElement>('.action-label');
@@ -776,10 +788,10 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       const name = document.createElement('span');
       name.className = 'perk-name';
       name.textContent = t.perks[perk].name;
-      const text = document.createElement('span');
-      text.className = 'perk-text';
-      text.textContent = fill(t.perks[perk].text, PERK_VALUES);
-      card.append(emoji, name, text);
+      const description = document.createElement('span');
+      description.className = 'perk-text';
+      description.textContent = fill(t.perks[perk].text, PERK_VALUES);
+      card.append(emoji, name, description);
       card.addEventListener('click', () => pickPerk(perk, downText));
       return card;
     });

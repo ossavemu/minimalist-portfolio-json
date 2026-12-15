@@ -80,13 +80,19 @@ const commands: PaletteCommand[] = [
   data-empty={labels.emptyMessage}
   data-dialog-label={labels.openPalette}
   data-commands={JSON.stringify(commands)}
->
-</div>
+></div>
 
 <template id={COMPONENT_IDS.HOTKEYPAD_FOOTER}>
-  <p><kbd>↩</kbd> {labels.footerSelect}</p>
-  <p><kbd>↑</kbd><kbd>↓</kbd> {labels.footerNavigate}</p>
-  <p><kbd>esc</kbd> {labels.footerClose}</p>
+  <p>
+    <kbd>↩</kbd> {labels.footerSelect}
+  </p>
+  <p>
+    <kbd>↑</kbd>
+    <kbd>↓</kbd> {labels.footerNavigate}
+  </p>
+  <p>
+    <kbd>esc</kbd> {labels.footerClose}
+  </p>
 </template>
 
 <script>
@@ -166,7 +172,7 @@ const commands: PaletteCommand[] = [
         hotkey: `${MOD}+${command.letter}`,
         icon: ICONS[command.network ?? command.kind] ?? '',
         handler: () => run(command),
-      }))
+      })),
     );
 
     const container = root.querySelector<HTMLElement>('[data-container]');
@@ -180,7 +186,7 @@ const commands: PaletteCommand[] = [
 
     const visibleItems = () =>
       Array.from(container.querySelectorAll<HTMLLIElement>('li[data-hotkey]')).filter(
-        (item) => item.offsetParent !== null
+        (item) => item.offsetParent !== null,
       );
     const setActive = (item: HTMLLIElement | undefined, reveal = false) => {
       container.querySelectorAll('[data-active]').forEach((el) => el.removeAttribute('data-active'));
@@ -209,7 +215,7 @@ const commands: PaletteCommand[] = [
         const next = index === -1 ? 0 : (index + step + items.length) % items.length;
         setActive(items[next], true);
       },
-      true
+      true,
     );
     input.addEventListener('input', () => setActive(visibleItems()[0]));
 

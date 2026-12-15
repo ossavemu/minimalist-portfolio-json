@@ -78,6 +78,45 @@ function chordTone(chord: readonly number[], index: number) {
   return chord[index % chord.length] + 12 * Math.floor(index / chord.length);
 }
 
+/** One synth note with a fast attack and an exponential decay. */
+function tone(
+  ctx: AudioContext,
+  out: AudioNode,
+  midi: number,
+  at: number,
+  length: number,
+  wave: OscillatorType,
+  volume: number,
+  cutoff = 4000,
+) {
+  const osc = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  osc.type = wave;
+  osc.frequency.setValueAtTime(frequency(midi), at);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(cutoff, at);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  osc.connect(filter).connect(gain).connect(out);
+  osc.start(at);
+  osc.stop(at + length + 0.02);
+}
+
+/** An electronic kick: a sine dropping in pitch. */
+function kick(ctx: AudioContext, out: AudioNode, at: number) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.setValueAtTime(140, at);
+  osc.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+  gain.gain.setValueAtTime(0.9, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+  osc.connect(gain).connect(out);
+  osc.start(at);
+  osc.stop(at + 0.25);
+}
+
 export function createMusic(audio: () => AudioOut | null, isEnabled: () => boolean) {
   let timer: number | null = null;
   let bus: GainNode | null = null;
@@ -93,44 +132,15 @@ export function createMusic(audio: () => AudioOut | null, isEnabled: () => boole
     return noise;
   }
 
-  function tone(
+  function hiss(
     ctx: AudioContext,
     out: AudioNode,
-    midi: number,
     at: number,
     length: number,
-    wave: OscillatorType,
+    type: BiquadFilterType,
+    cutoff: number,
     volume: number,
-    cutoff = 4000,
   ) {
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-    osc.type = wave;
-    osc.frequency.setValueAtTime(frequency(midi), at);
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(cutoff, at);
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(volume, at + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-    osc.connect(filter).connect(gain).connect(out);
-    osc.start(at);
-    osc.stop(at + length + 0.02);
-  }
-
-  function kick(ctx: AudioContext, out: AudioNode, at: number) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.setValueAtTime(140, at);
-    osc.frequency.exponentialRampToValueAtTime(42, at + 0.12);
-    gain.gain.setValueAtTime(0.9, at);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
-    osc.connect(gain).connect(out);
-    osc.start(at);
-    osc.stop(at + 0.25);
-  }
-
-  function hiss(ctx: AudioContext, out: AudioNode, at: number, length: number, type: BiquadFilterType, cutoff: number, volume: number) {
     const source = ctx.createBufferSource();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
@@ -187,7 +197,8 @@ export function createMusic(audio: () => AudioOut | null, isEnabled: () => boole
     // Lead: a square-wave melody from the chord tones, in several shapes.
     if (section.lead === 'none') return;
     if (section.lead === 'slow') {
-      if (inBar === 0) tone(ctx, out, chordTone(chord, 3 + (barInSection % 3)) + 12, at, BEAT * 3.5, 'triangle', 0.09, 3000);
+      if (inBar === 0)
+        tone(ctx, out, chordTone(chord, 3 + (barInSection % 3)) + 12, at, BEAT * 3.5, 'triangle', 0.09, 3000);
       return;
     }
     const lift = section.lead === 'high' ? 12 : 0;
