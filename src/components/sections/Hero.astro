@@ -8,6 +8,7 @@ import {
   PROFILE_PHOTO,
   telHref,
   toLanguage,
+  whatsAppHref,
 } from '@/constants';
 import type { CV } from '@/cv';
 import Download from '@/icons/Download.astro';
@@ -15,6 +16,7 @@ import GitHub from '@/icons/GitHub.astro';
 import LinkedIn from '@/icons/LinkedIn.astro';
 import Mail from '@/icons/Mail.astro';
 import Phone from '@/icons/Phone.astro';
+import WhatsApp from '@/icons/WhatsApp.astro';
 import WorldMap from '@/icons/WorldMap.astro';
 import X from '@/icons/X.astro';
 import type { SocialIcon } from '@/types';
@@ -100,6 +102,22 @@ const printInfo = [email, phone, linkedUrl ? decodeURI(linkedUrl) : undefined]
                   title={labels.callPhone(name, phone)}
                 >
                   <Phone />
+                </a>
+              </li>
+            )
+          }
+          {
+            phone && (
+              <li>
+                <a
+                  class="icon-button"
+                  href={whatsAppHref(phone)}
+                  aria-label={labels.messageWhatsApp(name)}
+                  title={labels.messageWhatsApp(name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <WhatsApp />
                 </a>
               </li>
             )
