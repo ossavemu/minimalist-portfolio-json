@@ -67,10 +67,10 @@ To customize the portfolio:
 
 `src/components/sections/Playground.astro` renders a turn-based game at the bottom of the page (also reachable from the command palette). Rules live in `src/scripts/playground/battle.ts`; every number and boss pattern lives in `BATTLE` (`src/constants/playground.ts`); texts, quiz questions and coach tips live in `LANGUAGE_LABELS[lang].playground`.
 
-- Commit and Refactor open a 10-second quiz (`<dialog>`): a right answer multiplies the damage ×1.5. Each boss asks about one topic; the first option in `questions[boss][n].a` is the right one (the UI shuffles them).
-- "Write tests" blocks a whole hit but not twice in a row. Each boss has one passive (repeat penalty, regeneration, escalation).
+- Commit and Refactor open a 10-second quiz (`<dialog>`): a right answer multiplies the damage ×1.5, and the third right answer in a row is a critical hit ×3 (any miss, timeout or skip resets the combo; it also resets when a boss starts). Each boss asks about one topic; the first option in `questions[boss][n].a` is the right one (the UI shuffles them).
+- "Write tests" blocks a whole hit but not twice in a row, and the boss recovers 20% of its current HP (rounded down). Each boss has one passive (repeat penalty, regeneration, escalation).
 - The coach (`suggestion()`) recommends a move each turn and the button glows. It is the same policy as the balance simulator.
-- Balance, checked by a simulator that plays every move sequence: following the coach and answering everything right wins with 11 HP in 26 turns; with no right answers no sequence wins. If you change a number, re-run that kind of check so the game stays hard but winnable for a person who retries.
+- Balance, checked by a simulator that plays every move sequence: following the coach and answering everything right wins with 17 HP in 19 turns; with no right answers no sequence wins; with retries, 80% right answers wins about 78% of runs. If you change a number, re-run that kind of check so the game stays hard but winnable for a person who retries.
 
 ## Import Alias
 
