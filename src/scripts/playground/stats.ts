@@ -34,7 +34,8 @@ const emptyStats = (): BossRushStats => ({
   perkPicks: {},
 });
 
-const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0);
+const count = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
 
 function isPerk(key: string): key is PerkKey {
   return key in PERK_EMOJI;

@@ -32,7 +32,8 @@ SENIOR_BANK.forEach((entry, index) => {
     const [question, ...options] = row;
     if (new Set(options).size !== options.length) problems.push(`${where}: repeated option`);
     if (question.length > MAX_QUESTION) problems.push(`${where}: question over ${MAX_QUESTION} characters`);
-    if (options.some((option) => option.length > MAX_OPTION)) problems.push(`${where}: option over ${MAX_OPTION} characters`);
+    if (options.some((option) => option.length > MAX_OPTION))
+      problems.push(`${where}: option over ${MAX_OPTION} characters`);
     if (language === 'es' && !question.startsWith('¿')) problems.push(`${where}: Spanish question must open with ¿`);
     const key = `${language}:${question.toLowerCase()}`;
     if (seen.has(key)) problems.push(`${where}: duplicate question`);
@@ -64,7 +65,10 @@ for (const [boss, bank] of Object.entries(MAIN_BANKS)) {
       if (wrong.every((length) => right > length)) longest += 1;
       if (wrong.every((length) => right < length)) shortest += 1;
     }
-    for (const [kind, count] of [['longest', longest], ['shortest', shortest]]) {
+    for (const [kind, count] of [
+      ['longest', longest],
+      ['shortest', shortest],
+    ]) {
       if (count / bank.length > MAX_TELL_SHARE) {
         problems.push(`${boss} ${language}: the right answer is the ${kind} option in ${count} of ${bank.length}`);
       }

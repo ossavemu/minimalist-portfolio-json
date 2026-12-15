@@ -1,6 +1,15 @@
 ---
 import Section from '@/components/Section.astro';
-import { BATTLE, PERK, COMPONENT_IDS, CSS_CLASSES, LANGUAGE_LABELS, SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
+import {
+  BATTLE,
+  PERK,
+  COMPONENT_IDS,
+  CSS_CLASSES,
+  LANGUAGE_LABELS,
+  SECTION_IDS,
+  SECTION_TITLES,
+  toLanguage,
+} from '@/constants';
 
 const currentLang = toLanguage(Astro.currentLocale);
 const text = LANGUAGE_LABELS[currentLang].playground;
@@ -35,27 +44,38 @@ const actions = [
     <div id={COMPONENT_IDS.PLAYGROUND} class="playground" data-text={JSON.stringify(text)}>
       <div class="title-row">
         <h3>{battle.title}</h3>
-        <button class="sound" type="button" data-sound-toggle aria-pressed="true" aria-label={battle.soundOn} title={battle.soundOn}>
-          <span aria-hidden="true" data-sound-icon>🔊</span>
+        <button
+          class="sound"
+          type="button"
+          data-sound-toggle
+          aria-pressed="true"
+          aria-label={battle.soundOn}
+          title={battle.soundOn}
+        >
+          <span aria-hidden="true" data-sound-icon>
+            🔊
+          </span>
         </button>
       </div>
 
       <dl class="stats" data-stats aria-live="polite">
-        {
-          (['runs', 'wins', 'deaths', 'best', 'winRate', 'claude'] as const).map((key) => (
-            <div>
-              <dt>{battle.stats[key]}</dt>
-              <dd data-stat-value={key}>{battle.stats.none}</dd>
-            </div>
-          ))
-        }
+        {(['runs', 'wins', 'deaths', 'best', 'winRate', 'claude'] as const).map((key) => (
+          <div>
+            <dt>{battle.stats[key]}</dt>
+            <dd data-stat-value={key}>{battle.stats.none}</dd>
+          </div>
+        ))}
       </dl>
 
       <div class="intro-block" data-intro>
         <p class="intro">{battle.story}</p>
         <details class="how-to" open>
           <summary>{battle.howTo}</summary>
-          <ol>{battle.howToItems.map((item) => <li>{fillRules(item)}</li>)}</ol>
+          <ol>
+            {battle.howToItems.map((item) => (
+              <li>{fillRules(item)}</li>
+            ))}
+          </ol>
         </details>
       </div>
 
@@ -63,73 +83,113 @@ const actions = [
         <div class="fighters">
           <div class="fighter">
             <p class="who">{battle.you}</p>
-            <div class="sprite player" data-player-sprite aria-hidden="true">{BATTLE.PLAYER_EMOJI}</div>
-            <div class="bar" data-player-bar aria-hidden="true"><span></span></div>
+            <div class="sprite player" data-player-sprite aria-hidden="true">
+              {BATTLE.PLAYER_EMOJI}
+            </div>
+            <div class="bar" data-player-bar aria-hidden="true">
+              <span></span>
+            </div>
             <p class="hp" data-player-hp></p>
           </div>
-          <p class="versus" aria-hidden="true">VS</p>
+          <p class="versus" aria-hidden="true">
+            VS
+          </p>
           <div class="fighter">
-            <p class="who"><span data-boss-label></span> · <strong data-boss-name></strong></p>
+            <p class="who">
+              <span data-boss-label></span> · <strong data-boss-name></strong>
+            </p>
             <div class="sprite boss" data-boss-sprite aria-hidden="true"></div>
-            <div class="bar boss-bar" data-boss-bar aria-hidden="true"><span></span></div>
+            <div class="bar boss-bar" data-boss-bar aria-hidden="true">
+              <span></span>
+            </div>
             <p class="hp" data-boss-hp></p>
           </div>
         </div>
         <p class="quote" data-boss-quote></p>
         <dl class="facts">
-          <div><dt>{battle.passive}</dt><dd data-passive></dd></div>
-          <div><dt>{battle.topic}</dt><dd data-topic></dd></div>
+          <div>
+            <dt>{battle.passive}</dt>
+            <dd data-passive></dd>
+          </div>
+          <div>
+            <dt>{battle.topic}</dt>
+            <dd data-topic></dd>
+          </div>
         </dl>
-        <p class="skills" aria-live="polite"><span class="skills-label">{battle.skills}:</span> <span class="skills-list" data-skills></span></p>
+        <p class="skills" aria-live="polite">
+          <span class="skills-label">{battle.skills}:</span> <span class="skills-list" data-skills></span>
+        </p>
 
         <div class="status">
-          <p class="next"><span>{battle.next}:</span> <strong data-next></strong></p>
+          <p class="next">
+            <span>{battle.next}:</span> <strong data-next></strong>
+          </p>
           <p class="combo" data-combo data-ready="false">
             <span class="combo-dots" data-combo-dots aria-hidden="true"></span>
             <span data-combo-text></span>
           </p>
         </div>
         <div class="coach" role="status" aria-live="polite">
-          <span class="coach-avatar" aria-hidden="true">{BATTLE.COACH_EMOJI}</span>
-          <p><strong>{battle.coach}:</strong> <span data-coach></span></p>
+          <span class="coach-avatar" aria-hidden="true">
+            {BATTLE.COACH_EMOJI}
+          </span>
+          <p>
+            <strong>{battle.coach}:</strong> <span data-coach></span>
+          </p>
         </div>
         <div class="actions" role="group" aria-label={battle.actions}>
-          {
-            actions.map(({ id, icon, label }) => (
-              <button type="button" class="action" data-action={id} hidden={id === 'super'}>
-                <span class="action-icon" aria-hidden="true">{icon}</span>
-                <span class="action-label">{label}</span>
-                <span class="action-stat" data-stat></span>
-              </button>
-            ))
-          }
+          {actions.map(({ id, icon, label }) => (
+            <button type="button" class="action" data-action={id} hidden={id === 'super'}>
+              <span class="action-icon" aria-hidden="true">
+                {icon}
+              </span>
+              <span class="action-label">{label}</span>
+              <span class="action-stat" data-stat></span>
+            </button>
+          ))}
         </div>
       </div>
 
       <p class="log" role="log" aria-live="polite" data-log></p>
       <div class="buttons">
-        <button type="button" class="primary" data-battle-start>{battle.start}</button>
-        <button type="button" class="secondary" data-battle-restart hidden>{battle.restart}</button>
+        <button type="button" class="primary" data-battle-start>
+          {battle.start}
+        </button>
+        <button type="button" class="secondary" data-battle-restart hidden>
+          {battle.restart}
+        </button>
       </div>
 
       <dialog class="quiz" data-quiz aria-labelledby="quiz-title" aria-describedby="quiz-question">
-        <p class="quiz-kicker" id="quiz-title" data-quiz-title>⚡ {quizTitle}</p>
-        <p class="quiz-prompt" data-quiz-prompt>{quizPrompt}</p>
-        <div class="quiz-timer" data-quiz-timer aria-hidden="true"><span></span></div>
+        <p class="quiz-kicker" id="quiz-title" data-quiz-title>
+          ⚡ {quizTitle}
+        </p>
+        <p class="quiz-prompt" data-quiz-prompt>
+          {quizPrompt}
+        </p>
+        <div class="quiz-timer" data-quiz-timer aria-hidden="true">
+          <span></span>
+        </div>
         <p class="quiz-seconds" data-quiz-seconds aria-live="off"></p>
         <h4 class="quiz-question" id="quiz-question" data-quiz-question></h4>
         <div class="quiz-options" data-quiz-options></div>
         <p class="quiz-feedback" role="status" aria-live="assertive" data-quiz-feedback></p>
-        <button type="button" class="link" data-quiz-skip>{battle.quiz.skip}</button>
+        <button type="button" class="link" data-quiz-skip>
+          {battle.quiz.skip}
+        </button>
       </dialog>
 
       <dialog class="quiz perk-dialog" data-perk aria-labelledby="perk-title" aria-describedby="perk-intro">
-        <p class="quiz-kicker" id="perk-title">✨ {battle.perkTitle}</p>
+        <p class="quiz-kicker" id="perk-title">
+          ✨ {battle.perkTitle}
+        </p>
         <p class="quiz-prompt" id="perk-intro" data-perk-intro></p>
         <div class="perk-options" data-perk-options></div>
       </dialog>
 
-      <noscript><p class="intro">{text.noScript}</p></noscript>
+      <noscript>
+        <p class="intro">{text.noScript}</p>
+      </noscript>
     </div>
   </Section>
 </div>
@@ -172,7 +232,9 @@ const actions = [
     background: var(--cell);
     font-size: 1rem;
     cursor: pointer;
-    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+    transition:
+      background 0.2s var(--ease),
+      transform 0.2s var(--ease);
   }
 
   .sound:hover {
@@ -434,7 +496,10 @@ const actions = [
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: background 0.2s var(--ease), transform 0.2s var(--ease), border-color 0.2s var(--ease);
+    transition:
+      background 0.2s var(--ease),
+      transform 0.2s var(--ease),
+      border-color 0.2s var(--ease);
   }
 
   .perk-options :global(.perk-card:hover),
@@ -480,7 +545,9 @@ const actions = [
     font-size: 0.8125rem;
     font-weight: 600;
     white-space: nowrap;
-    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+    transition:
+      background 0.25s var(--ease),
+      color 0.25s var(--ease);
   }
 
   .combo-dots {
@@ -494,7 +561,9 @@ const actions = [
     height: 8px;
     border-radius: 50%;
     background: var(--separator);
-    transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+    transition:
+      background 0.25s var(--ease),
+      transform 0.25s var(--ease);
   }
 
   .combo-dots :global(i[data-on='true']) {
@@ -525,7 +594,6 @@ const actions = [
   .next span {
     color: var(--label-2);
   }
-
 
   .next strong[data-danger='true'] {
     color: #d70015;
@@ -603,7 +671,6 @@ const actions = [
     pointer-events: none;
     animation: spark 0.75s ease-out forwards;
   }
-
 
   .how-to {
     padding: 12px 16px;

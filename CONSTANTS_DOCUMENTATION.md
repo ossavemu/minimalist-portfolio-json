@@ -1,18 +1,23 @@
 # Constants System Documentation
 
 ## Overview
+
 This project uses a centralized constants system to eliminate magic strings and improve maintainability. All constants are organized by category and exported from a single entry point.
 
 ## Structure
 
 ### `src/constants/index.ts`
+
 Unified export point for all constants. Always import from here:
+
 ```typescript
 import { LANGUAGES, COMPONENT_IDS, STORAGE_KEYS } from '@/constants';
 ```
 
 ### `src/constants/languages.ts`
+
 Language-related constants:
+
 - `LANGUAGES` - Language codes (`EN: 'en'`, `ES: 'es'`)
 - `DEFAULT_LANGUAGE` - Default language setting
 - `LANGUAGE_NAMES` - Display names for languages
@@ -21,18 +26,24 @@ Language-related constants:
 - `Language` - TypeScript type for language values
 
 ### `src/constants/storage.ts`
+
 LocalStorage and browser storage constants:
+
 - `STORAGE_KEYS` - Keys for localStorage items
 - `STORAGE_VALUES` - Common storage values
 
 ### `src/constants/ui.ts`
+
 User interface constants:
+
 - `COMPONENT_IDS` - DOM element IDs
 - `CSS_CLASSES` - CSS class names
 - `SECTION_TITLES` - Localized section titles
 
 ### `src/constants/urls.ts`
+
 URL and external link constants:
+
 - `URL_PARAMS` - URL parameter names
 - `ROUTES` - Internal route paths
 - `EXTERNAL_LINKS` - External URL prefixes
@@ -41,6 +52,7 @@ URL and external link constants:
 ## Usage Examples
 
 ### Language Management
+
 ```typescript
 // ❌ Don't use magic strings
 if (lang === 'en') { ... }
@@ -53,6 +65,7 @@ localStorage.setItem(STORAGE_KEYS.LANGUAGE, LANGUAGES.ES);
 ```
 
 ### Component IDs and Classes
+
 ```typescript
 // ❌ Don't use magic strings
 document.getElementById('lang-modal');
@@ -65,6 +78,7 @@ element.classList.add(CSS_CLASSES.HIDDEN);
 ```
 
 ### URL Parameters
+
 ```typescript
 // ❌ Don't use magic strings
 url.searchParams.get('lang');
@@ -75,6 +89,7 @@ url.searchParams.get(URL_PARAMS.LANG);
 ```
 
 ### Localized Strings
+
 ```typescript
 // ❌ Don't hardcode strings
 title="Send an email to..."

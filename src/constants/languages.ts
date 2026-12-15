@@ -135,7 +135,8 @@ export const LANGUAGE_LABELS = {
         },
         tips: {
           start: 'Welcome! Watch “Next move”: every boss repeats its pattern. I will suggest a move each turn.',
-          block: 'A big hit of {power} is coming. Write tests to block it completely (the boss recovers {gain}% of its HP).',
+          block:
+            'A big hit of {power} is coming. Write tests to block it completely (the boss recovers {gain}% of its HP).',
           comboReady: ' Combo {streak}/{combo}: your next right answer is a critical hit ×{critical}!',
           blockedAlready: 'You tested last turn, so you cannot block now. Hit back hard instead.',
           heal: 'Your HP is low. Drink a coffee now.',
@@ -146,16 +147,20 @@ export const LANGUAGE_LABELS = {
           repeatWarning: ' Careful: its passive halves a repeated move.',
           regenWarning: ' It regenerates {power} HP every turn, so keep the pressure on.',
           escalateWarning: ' Its hits grow each cycle, so finish it fast.',
-          agentWarning: ' Agent: switch moves (repeats deal half), it regenerates {power} HP per turn and hits harder each cycle.',
-          phaseWarning: ' At {at} HP or less it rolls back once and recovers {heal} HP: try to cross that line with one big hit.',
-          extraBoss: 'Claude Code: senior questions and every passive at once. Block the 24, and switch moves every turn.',
+          agentWarning:
+            ' Agent: switch moves (repeats deal half), it regenerates {power} HP per turn and hits harder each cycle.',
+          phaseWarning:
+            ' At {at} HP or less it rolls back once and recovers {heal} HP: try to cross that line with one big hit.',
+          extraBoss:
+            'Claude Code: senior questions and every passive at once. Block the 24, and switch moves every turn.',
           retry: 'Tip: block the big hits and save your coffees for when your HP is low.',
           execute: 'It has {threshold} HP or less: Execute finishes it with your next Commit.',
         },
         quiz: {
           title: 'Bonus ×{multiplier}',
           prompt: 'Answer within {seconds} seconds for ×{multiplier} damage.',
-          promptCritical: 'Combo {streak}/{combo}! Answer right within {seconds} seconds for a critical hit: ×{critical} damage.',
+          promptCritical:
+            'Combo {streak}/{combo}! Answer right within {seconds} seconds for a critical hit: ×{critical} damage.',
           critical: 'Critical! ×{critical}',
           seconds: '{seconds} s',
           skip: 'Skip (no bonus)',
@@ -199,7 +204,8 @@ export const LANGUAGE_LABELS = {
           bossShield: '{boss} raises a shield.',
           bossDown: '{boss} is down! You recover {between} HP.',
           lastBossDown: '{boss} is down!',
-          extraBossDown: '{boss} is down… but Claude Code takes over the repository! You recover all your HP and coffees.',
+          extraBossDown:
+            '{boss} is down… but Claude Code takes over the repository! You recover all your HP and coffees.',
           stunned: ' Flow: {boss} is stunned.',
           stunSkip: '{boss} is stunned and loses its move.',
           caffeine: ' Caffeine ×{multiplier}!',
@@ -241,23 +247,59 @@ export const LANGUAGE_LABELS = {
           atomicEmpty: 'No coffee left',
         },
         supers: {
-          flow: { name: 'Flow state', text: 'A critical hit stuns the boss (it loses its next move) and Refactor is ready {flowCut} turns sooner.' },
-          caffeine: { name: 'Caffeine overdose', text: 'Coffee no longer uses your turn, and your next {cafHits} right answers deal ×{cafMult}. A miss before that ends it and costs {cafPain} HP.' },
-          relentlessCi: { name: 'Relentless CI/CD', text: 'Blocking a big hit stores {ciShare}% of it; your next right answer adds it as extra damage. A miss or skip loses it.' },
-          infiniteScale: { name: 'Infinite scale', text: 'Your combo never resets after a critical: every right answer from the 3rd on is critical, +×{scaleStep} each time. A miss with the combo on costs {scalePain} HP.' },
-          jit: { name: 'JIT compilation', text: 'Every {jitSeconds} seconds left when you answer right add +1 base damage (up to +{jitMax}). A wrong answer heals the boss {jitHeal} HP.' },
-          reverseEngineering: { name: 'Reverse engineering', text: 'A right answer during a shield breaks it (full damage); during a charge, it cancels the big hit that follows.' },
-          totalRefactor: { name: 'Total refactor', text: 'A right Refactor heals {trHeal}% of its damage and counts {trCombo} combo points. A wrong one makes Refactor wait {trPain} more turns.' },
-          zeroDay: { name: 'Zero-day patch', text: 'Once per boss, at {zdAt} HP or less, ☢️ asks a {zdSeconds}-second question: right deals Commit ×{zdMult} and heals {zdHeal}; wrong costs {zdPain} HP (never below 1).' },
-          multithread: { name: 'Multithreading', text: 'Two right Commits in a row: the second hits twice, ignores the repeat penalty and makes Refactor ready {mtCut} turns sooner.' },
-          atomicDeploy: { name: 'Atomic deploy', text: '💣 burns a coffee (no heal) to overcharge your next attack: a right answer is a guaranteed critical ×{critical} that ignores shields and the repeat penalty.' },
+          flow: {
+            name: 'Flow state',
+            text: 'A critical hit stuns the boss (it loses its next move) and Refactor is ready {flowCut} turns sooner.',
+          },
+          caffeine: {
+            name: 'Caffeine overdose',
+            text: 'Coffee no longer uses your turn, and your next {cafHits} right answers deal ×{cafMult}. A miss before that ends it and costs {cafPain} HP.',
+          },
+          relentlessCi: {
+            name: 'Relentless CI/CD',
+            text: 'Blocking a big hit stores {ciShare}% of it; your next right answer adds it as extra damage. A miss or skip loses it.',
+          },
+          infiniteScale: {
+            name: 'Infinite scale',
+            text: 'Your combo never resets after a critical: every right answer from the 3rd on is critical, +×{scaleStep} each time. A miss with the combo on costs {scalePain} HP.',
+          },
+          jit: {
+            name: 'JIT compilation',
+            text: 'Every {jitSeconds} seconds left when you answer right add +1 base damage (up to +{jitMax}). A wrong answer heals the boss {jitHeal} HP.',
+          },
+          reverseEngineering: {
+            name: 'Reverse engineering',
+            text: 'A right answer during a shield breaks it (full damage); during a charge, it cancels the big hit that follows.',
+          },
+          totalRefactor: {
+            name: 'Total refactor',
+            text: 'A right Refactor heals {trHeal}% of its damage and counts {trCombo} combo points. A wrong one makes Refactor wait {trPain} more turns.',
+          },
+          zeroDay: {
+            name: 'Zero-day patch',
+            text: 'Once per boss, at {zdAt} HP or less, ☢️ asks a {zdSeconds}-second question: right deals Commit ×{zdMult} and heals {zdHeal}; wrong costs {zdPain} HP (never below 1).',
+          },
+          multithread: {
+            name: 'Multithreading',
+            text: 'Two right Commits in a row: the second hits twice, ignores the repeat penalty and makes Refactor ready {mtCut} turns sooner.',
+          },
+          atomicDeploy: {
+            name: 'Atomic deploy',
+            text: '💣 burns a coffee (no heal) to overcharge your next attack: a right answer is a guaranteed critical ×{critical} that ignores shields and the repeat penalty.',
+          },
         },
         noSkills: 'None yet. Beat a boss to pick one.',
         perkTitle: 'Pick a skill',
         perkIntro: '{boss} is down. Pick one skill for the rest of the run (skill {n} of {max}).',
         perks: {
-          secondChance: { name: 'Second chance', text: 'Missed a question? Answer again while time is left. {chances} per run.' },
-          execute: { name: 'Execute', text: 'When a boss has {share}% of its HP or less, your next Commit or Refactor finishes it, no question.' },
+          secondChance: {
+            name: 'Second chance',
+            text: 'Missed a question? Answer again while time is left. {chances} per run.',
+          },
+          execute: {
+            name: 'Execute',
+            text: 'When a boss has {share}% of its HP or less, your next Commit or Refactor finishes it, no question.',
+          },
           selfHealing: { name: 'Self-healing code', text: 'Recover {regen} HP at the end of every turn.' },
           strictTypes: { name: 'Strict types', text: 'Every boss hit deals {armor} less damage (minimum 1).' },
           espresso: { name: 'Espresso', text: 'Drinking coffee no longer uses up your turn.' },
@@ -268,14 +310,32 @@ export const LANGUAGE_LABELS = {
           linter: { name: 'Linter', text: 'Commit deals +{bonus} damage.' },
           rubberDuck: { name: 'Rubber duck', text: 'Every question shows 3 options instead of 4.' },
           cleanTests: { name: 'Clean tests', text: 'Blocking no longer heals the boss.' },
-          testSuite: { name: 'Test suite', text: 'After you block, your next Commit or Refactor deals +{blockBonus} damage.' },
+          testSuite: {
+            name: 'Test suite',
+            text: 'After you block, your next Commit or Refactor deals +{blockBonus} damage.',
+          },
           rollback: { name: 'Rollback', text: 'A blocked hit sends {counter}% of its damage back to the boss.' },
           backup: { name: 'Backup', text: 'Once per run, a hit that would take you down leaves you at {backupHp} HP.' },
-          technicalDebt: { name: 'Technical debt', text: 'Use Refactor while it is still waiting, paying {debt} HP per turn left (it never takes you below 1 HP).' },
-          hotDeploy: { name: 'Hot deploy', text: 'A right answer in under {fast} seconds adds +{fastBonus} base damage. A wrong answer costs you {bug} HP.' },
-          berserker: { name: 'Berserker mode', text: 'At {berserkHp} HP or less, your attacks deal +{berserkBonus} base damage and ignore the shield.' },
-          featureFlag: { name: 'Feature flag', text: 'Skipping a question keeps your combo, and the next boss hit deals {flag} less damage.' },
-          tdd: { name: 'TDD', text: 'After you block, your next Commit or Refactor deals ×{tdd} more damage and ignores the shield.' },
+          technicalDebt: {
+            name: 'Technical debt',
+            text: 'Use Refactor while it is still waiting, paying {debt} HP per turn left (it never takes you below 1 HP).',
+          },
+          hotDeploy: {
+            name: 'Hot deploy',
+            text: 'A right answer in under {fast} seconds adds +{fastBonus} base damage. A wrong answer costs you {bug} HP.',
+          },
+          berserker: {
+            name: 'Berserker mode',
+            text: 'At {berserkHp} HP or less, your attacks deal +{berserkBonus} base damage and ignore the shield.',
+          },
+          featureFlag: {
+            name: 'Feature flag',
+            text: 'Skipping a question keeps your combo, and the next boss hit deals {flag} less damage.',
+          },
+          tdd: {
+            name: 'TDD',
+            text: 'After you block, your next Commit or Refactor deals ×{tdd} more damage and ignores the shield.',
+          },
         },
         bosses: {
           mergeConflict: 'Merge Conflict',
@@ -300,7 +360,8 @@ export const LANGUAGE_LABELS = {
           repeatHalf: 'Diverging branches: Commit or Refactor twice in a row deals half damage.',
           regen: 'Steady leak: regenerates {power} HP at the end of every turn.',
           escalate: 'Hotfix pressure: its hits grow +{power} each time its pattern starts over.',
-          agent: 'Autonomous agent: repeated moves deal half, it regenerates {power} HP per turn and its hits grow +{power} per cycle.',
+          agent:
+            'Autonomous agent: repeated moves deal half, it regenerates {power} HP per turn and its hits grow +{power} per cycle.',
         },
         questions: quizQuestions('en'),
       },
@@ -411,8 +472,10 @@ export const LANGUAGE_LABELS = {
           shield: 'Escudo: mitad del daño',
         },
         tips: {
-          start: '¡Bienvenido! Mira “Siguiente movimiento”: cada jefe repite su patrón. Te sugeriré un movimiento en cada turno.',
-          block: 'Viene un golpe grande de {power}. Escribe tests para bloquearlo completo (el jefe recupera el {gain}% de su vida).',
+          start:
+            '¡Bienvenido! Mira “Siguiente movimiento”: cada jefe repite su patrón. Te sugeriré un movimiento en cada turno.',
+          block:
+            'Viene un golpe grande de {power}. Escribe tests para bloquearlo completo (el jefe recupera el {gain}% de su vida).',
           comboReady: ' Combo {streak}/{combo}: ¡tu próxima respuesta correcta es un golpe crítico ×{critical}!',
           blockedAlready: 'Ya escribiste tests el turno pasado, así que ahora no puedes bloquear. Mejor pega fuerte.',
           heal: 'Tienes poca vida. Tómate un café ya.',
@@ -423,16 +486,20 @@ export const LANGUAGE_LABELS = {
           repeatWarning: ' Ojo: su pasiva reduce a la mitad un movimiento repetido.',
           regenWarning: ' Regenera {power} de vida cada turno, así que no bajes la presión.',
           escalateWarning: ' Sus golpes crecen en cada ciclo, así que acábalo rápido.',
-          agentWarning: ' Agente: alterna movimientos (repetir hace la mitad), regenera {power} de vida por turno y pega más fuerte en cada ciclo.',
-          phaseWarning: ' Con {at} de vida o menos hace un rollback una vez y recupera {heal}: intenta cruzar esa línea con un golpe grande.',
-          extraBoss: 'Claude Code: preguntas senior y todas las pasivas a la vez. Bloquea el golpe de 24 y alterna movimientos cada turno.',
+          agentWarning:
+            ' Agente: alterna movimientos (repetir hace la mitad), regenera {power} de vida por turno y pega más fuerte en cada ciclo.',
+          phaseWarning:
+            ' Con {at} de vida o menos hace un rollback una vez y recupera {heal}: intenta cruzar esa línea con un golpe grande.',
+          extraBoss:
+            'Claude Code: preguntas senior y todas las pasivas a la vez. Bloquea el golpe de 24 y alterna movimientos cada turno.',
           retry: 'Consejo: bloquea los golpes grandes y guarda los cafés para cuando tengas poca vida.',
           execute: 'Le quedan {threshold} de vida o menos: Ejecución lo remata con tu siguiente Commit.',
         },
         quiz: {
           title: 'Bonus ×{multiplier}',
           prompt: 'Responde en {seconds} segundos para hacer ×{multiplier} de daño.',
-          promptCritical: '¡Combo {streak}/{combo}! Responde bien en {seconds} segundos para un golpe crítico: ×{critical} de daño.',
+          promptCritical:
+            '¡Combo {streak}/{combo}! Responde bien en {seconds} segundos para un golpe crítico: ×{critical} de daño.',
           critical: '¡Crítico! ×{critical}',
           seconds: '{seconds} s',
           skip: 'Saltar (sin bonus)',
@@ -476,7 +543,8 @@ export const LANGUAGE_LABELS = {
           bossShield: '{boss} levanta un escudo.',
           bossDown: '¡{boss} cayó! Recuperas {between} de vida.',
           lastBossDown: '¡{boss} cayó!',
-          extraBossDown: '{boss} cayó… ¡pero Claude Code se apodera del repositorio! Recuperas toda tu vida y tus cafés.',
+          extraBossDown:
+            '{boss} cayó… ¡pero Claude Code se apodera del repositorio! Recuperas toda tu vida y tus cafés.',
           stunned: ' Flow: {boss} queda aturdido.',
           stunSkip: '{boss} está aturdido y pierde su movimiento.',
           caffeine: ' ¡Cafeína ×{multiplier}!',
@@ -518,25 +586,64 @@ export const LANGUAGE_LABELS = {
           atomicEmpty: 'Sin cafés',
         },
         supers: {
-          flow: { name: 'Estado de flow', text: 'Un golpe crítico aturde al jefe (pierde su siguiente movimiento) y Refactor está listo {flowCut} turnos antes.' },
-          caffeine: { name: 'Sobredosis de cafeína', text: 'Tomar café ya no gasta tu turno, y tus siguientes {cafHits} aciertos hacen ×{cafMult}. Si fallas antes, se acaba y pierdes {cafPain} de vida.' },
-          relentlessCi: { name: 'CI/CD implacable', text: 'Bloquear un golpe grande guarda el {ciShare}% de su daño; tu siguiente acierto lo suma como daño extra. Si fallas o saltas, se pierde.' },
-          infiniteScale: { name: 'Escala infinita', text: 'Tu combo no se reinicia tras el crítico: desde el 3.er acierto todos son críticos, +×{scaleStep} cada vez. Fallar con el combo activo te quita {scalePain} de vida.' },
-          jit: { name: 'Compilación JIT', text: 'Cada {jitSeconds} segundos que te sobren al acertar suman +1 de daño base (hasta +{jitMax}). Fallar cura al jefe {jitHeal} de vida.' },
-          reverseEngineering: { name: 'Ingeniería inversa', text: 'Acertar durante un escudo lo rompe (daño completo); durante una carga, cancela el golpe grande que viene.' },
-          totalRefactor: { name: 'Refactor total', text: 'Acertar con Refactor te cura el {trHeal}% de su daño y suma {trCombo} puntos de combo. Fallarlo hace esperar a Refactor {trPain} turnos más.' },
-          zeroDay: { name: 'Parche zero-day', text: 'Una vez por jefe, con {zdAt} de vida o menos, ☢️ te hace una pregunta de {zdSeconds} segundos: acertar es Commit ×{zdMult} y te cura {zdHeal}; fallar te quita {zdPain} (nunca menos de 1).' },
-          multithread: { name: 'Multihilo', text: 'Dos Commits acertados seguidos: el segundo pega dos veces, ignora la penalización por repetir y Refactor está listo {mtCut} turnos antes.' },
-          atomicDeploy: { name: 'Despliegue atómico', text: '💣 quema un café (sin curarte) para sobrecargar tu siguiente ataque: si aciertas, es un crítico ×{critical} garantizado que ignora escudos y la penalización por repetir.' },
+          flow: {
+            name: 'Estado de flow',
+            text: 'Un golpe crítico aturde al jefe (pierde su siguiente movimiento) y Refactor está listo {flowCut} turnos antes.',
+          },
+          caffeine: {
+            name: 'Sobredosis de cafeína',
+            text: 'Tomar café ya no gasta tu turno, y tus siguientes {cafHits} aciertos hacen ×{cafMult}. Si fallas antes, se acaba y pierdes {cafPain} de vida.',
+          },
+          relentlessCi: {
+            name: 'CI/CD implacable',
+            text: 'Bloquear un golpe grande guarda el {ciShare}% de su daño; tu siguiente acierto lo suma como daño extra. Si fallas o saltas, se pierde.',
+          },
+          infiniteScale: {
+            name: 'Escala infinita',
+            text: 'Tu combo no se reinicia tras el crítico: desde el 3.er acierto todos son críticos, +×{scaleStep} cada vez. Fallar con el combo activo te quita {scalePain} de vida.',
+          },
+          jit: {
+            name: 'Compilación JIT',
+            text: 'Cada {jitSeconds} segundos que te sobren al acertar suman +1 de daño base (hasta +{jitMax}). Fallar cura al jefe {jitHeal} de vida.',
+          },
+          reverseEngineering: {
+            name: 'Ingeniería inversa',
+            text: 'Acertar durante un escudo lo rompe (daño completo); durante una carga, cancela el golpe grande que viene.',
+          },
+          totalRefactor: {
+            name: 'Refactor total',
+            text: 'Acertar con Refactor te cura el {trHeal}% de su daño y suma {trCombo} puntos de combo. Fallarlo hace esperar a Refactor {trPain} turnos más.',
+          },
+          zeroDay: {
+            name: 'Parche zero-day',
+            text: 'Una vez por jefe, con {zdAt} de vida o menos, ☢️ te hace una pregunta de {zdSeconds} segundos: acertar es Commit ×{zdMult} y te cura {zdHeal}; fallar te quita {zdPain} (nunca menos de 1).',
+          },
+          multithread: {
+            name: 'Multihilo',
+            text: 'Dos Commits acertados seguidos: el segundo pega dos veces, ignora la penalización por repetir y Refactor está listo {mtCut} turnos antes.',
+          },
+          atomicDeploy: {
+            name: 'Despliegue atómico',
+            text: '💣 quema un café (sin curarte) para sobrecargar tu siguiente ataque: si aciertas, es un crítico ×{critical} garantizado que ignora escudos y la penalización por repetir.',
+          },
         },
         noSkills: 'Ninguna aún. Vence a un jefe para elegir una.',
         perkTitle: 'Elige una habilidad',
         perkIntro: '{boss} cayó. Elige una habilidad para el resto de la partida (habilidad {n} de {max}).',
         perks: {
-          secondChance: { name: 'Segunda oportunidad', text: '¿Fallaste una pregunta? Vuelve a contestar mientras quede tiempo. {chances} por partida.' },
-          execute: { name: 'Ejecución', text: 'Cuando a un jefe le queda el {share} % de su vida o menos, tu siguiente Commit o Refactor lo remata, sin pregunta.' },
+          secondChance: {
+            name: 'Segunda oportunidad',
+            text: '¿Fallaste una pregunta? Vuelve a contestar mientras quede tiempo. {chances} por partida.',
+          },
+          execute: {
+            name: 'Ejecución',
+            text: 'Cuando a un jefe le queda el {share} % de su vida o menos, tu siguiente Commit o Refactor lo remata, sin pregunta.',
+          },
           selfHealing: { name: 'Código autosanable', text: 'Recuperas {regen} de vida al final de cada turno.' },
-          strictTypes: { name: 'Tipado estricto', text: 'Cada golpe del jefe te hace {armor} de daño menos (mínimo 1).' },
+          strictTypes: {
+            name: 'Tipado estricto',
+            text: 'Cada golpe del jefe te hace {armor} de daño menos (mínimo 1).',
+          },
           espresso: { name: 'Espresso', text: 'Tomar café ya no gasta tu turno.' },
           moreTime: { name: 'Más tiempo', text: '+{seconds} segundos en cada pregunta.' },
           hotStreak: { name: 'Racha caliente', text: 'Hasta {saves} fallos por jefe no rompen tu combo.' },
@@ -545,14 +652,35 @@ export const LANGUAGE_LABELS = {
           linter: { name: 'Linter', text: 'Commit hace +{bonus} de daño.' },
           rubberDuck: { name: 'Pato de goma', text: 'Cada pregunta muestra 3 opciones en vez de 4.' },
           cleanTests: { name: 'Tests limpios', text: 'Bloquear ya no cura al jefe.' },
-          testSuite: { name: 'Suite de tests', text: 'Después de bloquear, tu siguiente Commit o Refactor hace +{blockBonus} de daño.' },
+          testSuite: {
+            name: 'Suite de tests',
+            text: 'Después de bloquear, tu siguiente Commit o Refactor hace +{blockBonus} de daño.',
+          },
           rollback: { name: 'Rollback', text: 'Un golpe bloqueado le devuelve al jefe el {counter} % de su daño.' },
-          backup: { name: 'Respaldo', text: 'Una vez por partida, un golpe que te iba a tumbar te deja con {backupHp} de vida.' },
-          technicalDebt: { name: 'Deuda técnica', text: 'Usa Refactor aunque esté esperando, pagando {debt} de vida por cada turno que le falte (nunca te deja con menos de 1).' },
-          hotDeploy: { name: 'Deploy en caliente', text: 'Acertar en menos de {fast} segundos suma +{fastBonus} de daño base. Fallar te cuesta {bug} de vida.' },
-          berserker: { name: 'Modo berserker', text: 'Con {berserkHp} de vida o menos, tus ataques hacen +{berserkBonus} de daño base e ignoran el escudo.' },
-          featureFlag: { name: 'Feature flag', text: 'Saltar una pregunta no rompe tu combo, y el siguiente golpe del jefe hace {flag} de daño menos.' },
-          tdd: { name: 'TDD', text: 'Después de bloquear, tu siguiente Commit o Refactor hace ×{tdd} más de daño e ignora el escudo.' },
+          backup: {
+            name: 'Respaldo',
+            text: 'Una vez por partida, un golpe que te iba a tumbar te deja con {backupHp} de vida.',
+          },
+          technicalDebt: {
+            name: 'Deuda técnica',
+            text: 'Usa Refactor aunque esté esperando, pagando {debt} de vida por cada turno que le falte (nunca te deja con menos de 1).',
+          },
+          hotDeploy: {
+            name: 'Deploy en caliente',
+            text: 'Acertar en menos de {fast} segundos suma +{fastBonus} de daño base. Fallar te cuesta {bug} de vida.',
+          },
+          berserker: {
+            name: 'Modo berserker',
+            text: 'Con {berserkHp} de vida o menos, tus ataques hacen +{berserkBonus} de daño base e ignoran el escudo.',
+          },
+          featureFlag: {
+            name: 'Feature flag',
+            text: 'Saltar una pregunta no rompe tu combo, y el siguiente golpe del jefe hace {flag} de daño menos.',
+          },
+          tdd: {
+            name: 'TDD',
+            text: 'Después de bloquear, tu siguiente Commit o Refactor hace ×{tdd} más de daño e ignora el escudo.',
+          },
         },
         bosses: {
           mergeConflict: 'Conflicto de merge',
@@ -577,7 +705,8 @@ export const LANGUAGE_LABELS = {
           repeatHalf: 'Ramas divergentes: repetir Commit o Refactor dos turnos seguidos hace la mitad del daño.',
           regen: 'Fuga constante: regenera {power} de vida al final de cada turno.',
           escalate: 'Presión de hotfix: sus golpes suben +{power} cada vez que su patrón vuelve a empezar.',
-          agent: 'Agente autónomo: repetir movimiento hace la mitad, regenera {power} de vida por turno y sus golpes suben +{power} por ciclo.',
+          agent:
+            'Agente autónomo: repetir movimiento hace la mitad, regenera {power} de vida por turno y sus golpes suben +{power} por ciclo.',
         },
         questions: quizQuestions('es'),
       },
@@ -585,7 +714,7 @@ export const LANGUAGE_LABELS = {
   },
 } as const;
 
-export type Language = typeof LANGUAGES[keyof typeof LANGUAGES];
+export type Language = (typeof LANGUAGES)[keyof typeof LANGUAGES];
 
 /** Returns the language that is not `lang`. */
 export function otherLanguage(lang: Language): Language {

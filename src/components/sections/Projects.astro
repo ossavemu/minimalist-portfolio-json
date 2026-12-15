@@ -17,43 +17,37 @@ const labels = LANGUAGE_LABELS[currentLang];
 
 <Section id={SECTION_IDS.PROJECTS} title={SECTION_TITLES.PROJECTS[currentLang]}>
   <ul class="projects">
-    {
-      featured.map((project) => (
-        <li>
-          <ProjectCard project={project} />
-        </li>
-      ))
-    }
+    {featured.map((project) => (
+      <li>
+        <ProjectCard project={project} />
+      </li>
+    ))}
   </ul>
 
-  {
-    more.length > 0 && (
-      <>
-        <button class:list={['more', CSS_CLASSES.NO_PRINT]} type="button" data-projects-open aria-haspopup="dialog">
-          {labels.moreProjects(more.length)}
-          <span aria-hidden="true">→</span>
-        </button>
+  {more.length > 0 && (
+    <>
+      <button class:list={['more', CSS_CLASSES.NO_PRINT]} type="button" data-projects-open aria-haspopup="dialog">
+        {labels.moreProjects(more.length)}
+        <span aria-hidden="true">→</span>
+      </button>
 
-        <dialog class="sheet" data-projects-dialog aria-labelledby="more-projects-title">
-          <header class="sheet-header">
-            <h3 id="more-projects-title">{labels.moreProjectsTitle}</h3>
-            <button class="close" type="button" data-projects-close aria-label={labels.close} title={labels.close}>
-              <span aria-hidden="true">✕</span>
-            </button>
-          </header>
-          <ul class="projects sheet-body">
-            {
-              more.map((project) => (
-                <li>
-                  <ProjectCard project={project} />
-                </li>
-              ))
-            }
-          </ul>
-        </dialog>
-      </>
-    )
-  }
+      <dialog class="sheet" data-projects-dialog aria-labelledby="more-projects-title">
+        <header class="sheet-header">
+          <h3 id="more-projects-title">{labels.moreProjectsTitle}</h3>
+          <button class="close" type="button" data-projects-close aria-label={labels.close} title={labels.close}>
+            <span aria-hidden="true">✕</span>
+          </button>
+        </header>
+        <ul class="projects sheet-body">
+          {more.map((project) => (
+            <li>
+              <ProjectCard project={project} />
+            </li>
+          ))}
+        </ul>
+      </dialog>
+    </>
+  )}
 </Section>
 
 <script>
@@ -91,7 +85,9 @@ const labels = LANGUAGE_LABELS[currentLang];
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+    transition:
+      background 0.2s var(--ease),
+      transform 0.2s var(--ease);
   }
 
   .more:hover {

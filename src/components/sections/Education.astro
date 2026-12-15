@@ -15,19 +15,17 @@ const currentLang = toLanguage(Astro.currentLocale);
 
 <Section id={SECTION_IDS.EDUCATION} title={SECTION_TITLES.EDUCATION[currentLang]}>
   <ul>
-    {
-      education.map(({ institution, startDate, endDate, area }) => (
-        <li>
-          <article>
-            <header>
-              <h3>{institution}</h3>
-              <p class="dates">{yearRange(startDate, endDate, currentLang)}</p>
-            </header>
-            <p class="area">{area}</p>
-          </article>
-        </li>
-      ))
-    }
+    {education.map(({ institution, startDate, endDate, area }) => (
+      <li>
+        <article>
+          <header>
+            <h3>{institution}</h3>
+            <p class="dates">{yearRange(startDate, endDate, currentLang)}</p>
+          </header>
+          <p class="area">{area}</p>
+        </article>
+      </li>
+    ))}
   </ul>
 </Section>
 

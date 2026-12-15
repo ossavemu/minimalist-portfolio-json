@@ -40,9 +40,7 @@ const SOCIAL_ICONS: SocialIcon = {
 const linkedInfo = profiles.find(({ network }) => network === 'LinkedIn');
 const linkedUrl = linkedInfo?.url;
 
-const printInfo = [email, phone, linkedUrl ? decodeURI(linkedUrl) : undefined]
-  .filter(Boolean)
-  .join(' · ');
+const printInfo = [email, phone, linkedUrl ? decodeURI(linkedUrl) : undefined].filter(Boolean).join(' · ');
 ---
 
 <Section>
@@ -78,69 +76,61 @@ const printInfo = [email, phone, linkedUrl ? decodeURI(linkedUrl) : undefined]
           <span>{labels.downloadCV}</span>
         </a>
         <ul class="contact" aria-label={labels.contact}>
-          {
-            email && (
+          {email && (
+            <li>
+              <a
+                class="icon-button"
+                href={`${EXTERNAL_LINKS.MAILTO_PREFIX}${email}`}
+                aria-label={labels.sendEmail(name, email)}
+                title={labels.sendEmail(name, email)}
+              >
+                <Mail />
+              </a>
+            </li>
+          )}
+          {phone && (
+            <li>
+              <a
+                class="icon-button"
+                href={telHref(phone)}
+                aria-label={labels.callPhone(name, phone)}
+                title={labels.callPhone(name, phone)}
+              >
+                <Phone />
+              </a>
+            </li>
+          )}
+          {phone && (
+            <li>
+              <a
+                class="icon-button"
+                href={whatsAppHref(phone)}
+                aria-label={labels.messageWhatsApp(name)}
+                title={labels.messageWhatsApp(name)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <WhatsApp />
+              </a>
+            </li>
+          )}
+          {profiles.map(({ network, url }) => {
+            const Icon = SOCIAL_ICONS[network];
+            return (
               <li>
                 <a
                   class="icon-button"
-                  href={`${EXTERNAL_LINKS.MAILTO_PREFIX}${email}`}
-                  aria-label={labels.sendEmail(name, email)}
-                  title={labels.sendEmail(name, email)}
-                >
-                  <Mail />
-                </a>
-              </li>
-            )
-          }
-          {
-            phone && (
-              <li>
-                <a
-                  class="icon-button"
-                  href={telHref(phone)}
-                  aria-label={labels.callPhone(name, phone)}
-                  title={labels.callPhone(name, phone)}
-                >
-                  <Phone />
-                </a>
-              </li>
-            )
-          }
-          {
-            phone && (
-              <li>
-                <a
-                  class="icon-button"
-                  href={whatsAppHref(phone)}
-                  aria-label={labels.messageWhatsApp(name)}
-                  title={labels.messageWhatsApp(name)}
+                  href={url}
+                  aria-label={labels.visitProfile(name, network)}
+                  title={labels.visitProfile(name, network)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <WhatsApp />
+                  {typeof Icon === 'function' ? <Icon /> : network}
                 </a>
               </li>
-            )
-          }
-          {
-            profiles.map(({ network, url }) => {
-              const Icon = SOCIAL_ICONS[network];
-              return (
-                <li>
-                  <a
-                    class="icon-button"
-                    href={url}
-                    aria-label={labels.visitProfile(name, network)}
-                    title={labels.visitProfile(name, network)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {typeof Icon === 'function' ? <Icon /> : network}
-                  </a>
-                </li>
-              );
-            })
-          }
+            );
+          })}
         </ul>
       </div>
     </div>

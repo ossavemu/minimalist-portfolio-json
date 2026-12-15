@@ -16,42 +16,40 @@ const labels = LANGUAGE_LABELS[currentLang];
 
 <Section id={SECTION_IDS.EXPERIENCE} title={SECTION_TITLES.EXPERIENCE[currentLang]}>
   <ul>
-    {
-      work.map(({ name, startDate, endDate, position, summary, url }) => (
-        <li>
-          <article>
-            <header>
-              <div>
-                <h3>
-                  {url ? (
-                    <a href={url} title={labels.visitCompany(name)} target="_blank" rel="noopener noreferrer">
-                      {name}
-                    </a>
-                  ) : (
-                    name
-                  )}
-                </h3>
-                <p class="position">{position}</p>
-              </div>
-              <p class="dates">
-                <time datetime={startDate} title={monthYear(startDate, currentLang)}>
-                  {yearOf(startDate)}
-                </time>
-                {' – '}
-                {endDate ? (
-                  <time datetime={endDate} title={monthYear(endDate, currentLang)}>
-                    {yearOf(endDate)}
-                  </time>
+    {work.map(({ name, startDate, endDate, position, summary, url }) => (
+      <li>
+        <article>
+          <header>
+            <div>
+              <h3>
+                {url ? (
+                  <a href={url} title={labels.visitCompany(name)} target="_blank" rel="noopener noreferrer">
+                    {name}
+                  </a>
                 ) : (
-                  <span>{labels.present}</span>
+                  name
                 )}
-              </p>
-            </header>
-            <p class="summary">{summary}</p>
-          </article>
-        </li>
-      ))
-    }
+              </h3>
+              <p class="position">{position}</p>
+            </div>
+            <p class="dates">
+              <time datetime={startDate} title={monthYear(startDate, currentLang)}>
+                {yearOf(startDate)}
+              </time>
+              {' – '}
+              {endDate ? (
+                <time datetime={endDate} title={monthYear(endDate, currentLang)}>
+                  {yearOf(endDate)}
+                </time>
+              ) : (
+                <span>{labels.present}</span>
+              )}
+            </p>
+          </header>
+          <p class="summary">{summary}</p>
+        </article>
+      </li>
+    ))}
   </ul>
 </Section>
 
