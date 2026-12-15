@@ -5,12 +5,17 @@ import { BATTLE, COMPONENT_IDS, CSS_CLASSES, LANGUAGE_LABELS, SECTION_IDS, SECTI
 const currentLang = toLanguage(Astro.currentLocale);
 const text = LANGUAGE_LABELS[currentLang].playground;
 const battle = text.battle;
-const rules = battle.rules
-  .replace('{heals}', String(BATTLE.HEALS_PER_RUN))
-  .replace('{between}', String(BATTLE.BETWEEN_HEAL));
+const fillRules = (rule: string) =>
+  rule
+    .replace('{seconds}', String(BATTLE.QUIZ_SECONDS))
+    .replace('{multiplier}', String(BATTLE.QUIZ_MULTIPLIER))
+    .replace('{heals}', String(BATTLE.HEALS_PER_RUN))
+    .replace('{between}', String(BATTLE.BETWEEN_HEAL));
+const quizTitle = battle.quiz.title.replace('{multiplier}', String(BATTLE.QUIZ_MULTIPLIER));
+const quizPrompt = fillRules(battle.quiz.prompt);
 const actions = [
   { id: 'attack', icon: '⚔️', label: battle.attack },
-  { id: 'defend', icon: '🛡️', label: battle.defend },
+  { id: 'defend', icon: '🧪', label: battle.defend },
   { id: 'heal', icon: '☕', label: battle.heal },
   { id: 'special', icon: '🌀', label: battle.special },
 ] as const;
@@ -20,7 +25,14 @@ const actions = [
   <Section id={SECTION_IDS.PLAYGROUND} title={SECTION_TITLES.PLAYGROUND[currentLang]}>
     <div id={COMPONENT_IDS.PLAYGROUND} class="playground" data-text={JSON.stringify(text)}>
       <h3>{battle.title}</h3>
-      <p class="intro">{rules}</p>
+
+      <div class="intro-block" data-intro>
+        <p class="intro">{battle.story}</p>
+        <details class="how-to" open>
+          <summary>{battle.howTo}</summary>
+          <ol>{battle.howToItems.map((item) => <li>{fillRules(item)}</li>)}</ol>
+        </details>
+      </div>
 
       <div class="arena" data-arena hidden>
         <div class="fighters">
@@ -38,25 +50,44 @@ const actions = [
             <p class="hp" data-boss-hp></p>
           </div>
         </div>
-        <p class="passive"><span>{battle.passive}:</span> <span data-passive></span></p>
+        <p class="quote" data-boss-quote></p>
+        <dl class="facts">
+          <div><dt>{battle.passive}</dt><dd data-passive></dd></div>
+          <div><dt>{battle.topic}</dt><dd data-topic></dd></div>
+        </dl>
         <p class="next"><span>{battle.next}:</span> <strong data-next></strong></p>
+        <div class="coach" role="status" aria-live="polite">
+          <span class="coach-avatar" aria-hidden="true">{BATTLE.COACH_EMOJI}</span>
+          <p><strong>{battle.coach}:</strong> <span data-coach></span></p>
+        </div>
         <div class="actions" role="group" aria-label={battle.actions}>
           {
             actions.map(({ id, icon, label }) => (
               <button type="button" class="action" data-action={id}>
                 <span class="action-icon" aria-hidden="true">{icon}</span>
                 <span class="action-label">{label}</span>
-                <span class="action-hint" data-hint></span>
+                <span class="action-stat" data-stat></span>
               </button>
             ))
           }
         </div>
       </div>
 
-      <p class="log" role="status" aria-live="polite" data-log></p>
+      <p class="log" role="log" aria-live="polite" data-log></p>
       <div class="buttons">
         <button type="button" class="primary" data-battle-start>{battle.start}</button>
       </div>
+
+      <dialog class="quiz" data-quiz aria-labelledby="quiz-title" aria-describedby="quiz-question">
+        <p class="quiz-kicker" id="quiz-title">⚡ {quizTitle}</p>
+        <p class="quiz-prompt">{quizPrompt}</p>
+        <div class="quiz-timer" data-quiz-timer aria-hidden="true"><span></span></div>
+        <p class="quiz-seconds" data-quiz-seconds aria-live="off"></p>
+        <h4 class="quiz-question" id="quiz-question" data-quiz-question></h4>
+        <div class="quiz-options" data-quiz-options></div>
+        <p class="quiz-feedback" role="status" aria-live="assertive" data-quiz-feedback></p>
+        <button type="button" class="link" data-quiz-skip>{battle.quiz.skip}</button>
+      </dialog>
 
       <noscript><p class="intro">{text.noScript}</p></noscript>
     </div>
@@ -234,23 +265,6 @@ const actions = [
     color: var(--label-2);
   }
 
-  .passive {
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    text-align: center;
-    color: var(--label-2);
-  }
-
-  .passive span:first-child {
-    font-weight: 600;
-    color: #8944ab;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .passive span:first-child {
-      color: #da8fff;
-    }
-  }
 
   .next strong[data-danger='true'] {
     color: #d70015;
@@ -297,7 +311,7 @@ const actions = [
     font-size: 0.875rem;
   }
 
-  .action-hint {
+  .action-hint-unused {
     font-size: 0.6875rem;
     color: var(--label-2);
     line-height: 1.3;
@@ -317,13 +331,319 @@ const actions = [
     animation: spark 0.75s ease-out forwards;
   }
 
+
+  .how-to {
+    padding: 12px 16px;
+    border-radius: var(--radius-cell);
+    background: var(--cell);
+    border: 1px solid var(--cell-border);
+  }
+
+  .how-to summary {
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+  }
+
+  .how-to ol {
+    margin-top: 6px;
+    padding-left: 20px;
+    color: var(--label-2);
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .intro-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .quote {
+    text-align: center;
+    font-style: italic;
+    color: var(--label-2);
+    font-size: 0.875rem;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .facts div {
+    padding: 8px 12px;
+    border-radius: var(--radius-control);
+    background: var(--chip);
+  }
+
+  .facts dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #8944ab;
+  }
+
+  .facts dd {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--label-2);
+  }
+
+  .coach {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .coach-avatar {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .action[data-suggested='true']:not(:disabled) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+    animation: glow 1.6s ease-in-out infinite;
+  }
+
+  .action-stat {
+    font-size: 0.6875rem;
+    color: var(--label-2);
+    line-height: 1.3;
+  }
+
+  .playground :global(.float) {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, 0);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 800;
+    pointer-events: none;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    animation: float-up 1.1s ease-out forwards;
+  }
+
+  .playground :global(.float.damage) {
+    color: #ff375f;
+  }
+
+  .playground :global(.float.heal) {
+    color: #30d158;
+  }
+
+  .playground :global(.float.info) {
+    color: #0a84ff;
+  }
+
+  .playground :global(.float.bonus) {
+    color: #ff9f0a;
+    font-size: 1.2rem;
+  }
+
+  .quiz {
+    width: min(520px, calc(100vw - 24px));
+    padding: 22px;
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    background: var(--card);
+    color: var(--label);
+    -webkit-backdrop-filter: blur(30px) saturate(1.5);
+    backdrop-filter: blur(30px) saturate(1.5);
+    box-shadow: var(--shadow);
+  }
+
+  .quiz[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: pop-in 0.2s var(--ease);
+  }
+
+  .quiz::backdrop {
+    background: rgba(5, 10, 30, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .quiz-kicker {
+    font-weight: 800;
+    color: #c93400;
+  }
+
+  .quiz-prompt {
+    font-size: 0.8125rem;
+    color: var(--label-2);
+  }
+
+  .quiz-timer {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--chip);
+    overflow: hidden;
+  }
+
+  .quiz-timer span {
+    display: block;
+    height: 100%;
+    width: calc(var(--left, 1) * 100%);
+    background: linear-gradient(90deg, #ff375f, #ff9f0a, #34c759);
+    background-size: 520px 100%;
+    transition: width 0.1s linear;
+  }
+
+  .quiz-seconds {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--label-2);
+    text-align: right;
+  }
+
+  .quiz-question {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .quiz-options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .quiz-options :global(.option) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--separator);
+    background: var(--control);
+    color: var(--label);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .quiz-options :global(.option:hover:not(:disabled)) {
+    background: var(--control-hover);
+  }
+
+  .quiz-options :global(.option kbd) {
+    min-width: 22px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--chip);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .quiz-options :global(.option[data-state='right']) {
+    border-color: #248a3d;
+    background: color-mix(in srgb, #34c759 22%, var(--control));
+    opacity: 1;
+  }
+
+  .quiz-options :global(.option[data-state='wrong']) {
+    border-color: #d70015;
+    background: color-mix(in srgb, #ff375f 18%, var(--control));
+    opacity: 1;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4em;
+    font-weight: 700;
+  }
+
+  .quiz-feedback[data-tone='good'] {
+    color: #248a3d;
+  }
+
+  .quiz-feedback[data-tone='bad'] {
+    color: #d70015;
+  }
+
+  .link {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  @keyframes glow {
+    50% {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+  }
+
+  @keyframes float-up {
+    from {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate(-50%, -42px);
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   @media (prefers-color-scheme: dark) {
+    .quiz-kicker {
+      color: #ffb340;
+    }
+
+    .quiz-feedback[data-tone='good'] {
+      color: #30d158;
+    }
+
+    .quiz-feedback[data-tone='bad'] {
+      color: #ff6961;
+    }
+
+    .facts dt {
+      color: #da8fff;
+    }
+
     .next strong[data-danger='true'] {
       color: #ff6961;
     }
   }
 
   @media (width <= 700px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+
     .actions {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -374,8 +694,15 @@ const actions = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sprite {
+    .sprite,
+    .action[data-suggested='true']:not(:disabled),
+    .quiz[open] {
       animation: none;
+    }
+
+    .playground :global(.float) {
+      animation-duration: 0.01s;
+      animation-delay: 1s;
     }
 
     .bar span,

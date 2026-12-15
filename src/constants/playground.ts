@@ -25,15 +25,17 @@ export interface BossDefinition {
 }
 
 /**
- * Boss Rush tuning, balanced with a simulator that plays every move sequence:
- * - the best possible run ends with 17 HP left;
- * - 8 of 72 simple rule-based strategies win, so a player finds one by retrying;
- * - pressing Refactor/Commit without thinking falls to the second boss;
- * - random play wins 0.07% of runs.
+ * Boss Rush tuning, balanced with a simulator that plays the rules in
+ * src/scripts/playground/battle.ts, including quiz answers right or wrong:
+ * - answering every question wrong, no sequence of moves can win;
+ * - following the coach's suggestions, with up to 10 retries per boss, a player
+ *   who answers 95% right finishes 60% of runs, 80% right 28%, 60% right 12%;
+ * - Memory Leak is the wall: 1.5 to 4.6 attempts on average.
  * Re-run that simulation before changing any number here.
  */
 export const BATTLE = {
   PLAYER_EMOJI: '🧑‍💻',
+  COACH_EMOJI: '🦉',
   /** Your HP carries over from boss to boss. */
   PLAYER_HP: 48,
   ATTACK: 6,
@@ -47,46 +49,53 @@ export const BATTLE = {
   BETWEEN_HEAL: 16,
   /** Hits at or above this power are announced as big hits. */
   BIG_HIT: 12,
+  /** A correct quiz answer multiplies Commit or Refactor damage by this. */
+  QUIZ_MULTIPLIER: 1.5,
+  QUIZ_SECONDS: 10,
+  /** How long the quiz shows right or wrong before the attack lands. */
+  QUIZ_FEEDBACK_MS: 1100,
+  /** The coach suggests a coffee at or below this share of max HP. */
+  COACH_HEAL_AT: 0.25,
   /** Pause between your move and the boss's move, so each one reads. */
-  BOSS_DELAY_MS: 650,
+  BOSS_DELAY_MS: 750,
   SPARKLES: 10,
   BOSSES: [
     {
       key: 'mergeConflict',
       emoji: '🔀',
-      hp: 30,
+      hp: 44,
       passive: { kind: 'repeatHalf', power: 0 },
       pattern: [
-        { kind: 'hit', power: 6 },
-        { kind: 'hit', power: 6 },
-        { kind: 'charge', power: 0 },
-        { kind: 'hit', power: 16 },
-      ],
-    },
-    {
-      key: 'memoryLeak',
-      emoji: '🫗',
-      hp: 30,
-      passive: { kind: 'regen', power: 2 },
-      pattern: [
-        { kind: 'drain', power: 6 },
         { kind: 'hit', power: 7 },
-        { kind: 'drain', power: 6 },
+        { kind: 'hit', power: 7 },
         { kind: 'charge', power: 0 },
         { kind: 'hit', power: 18 },
       ],
     },
     {
+      key: 'memoryLeak',
+      emoji: '🫗',
+      hp: 48,
+      passive: { kind: 'regen', power: 3 },
+      pattern: [
+        { kind: 'drain', power: 7 },
+        { kind: 'hit', power: 8 },
+        { kind: 'drain', power: 7 },
+        { kind: 'charge', power: 0 },
+        { kind: 'hit', power: 20 },
+      ],
+    },
+    {
       key: 'fridayDeploy',
       emoji: '🔥',
-      hp: 42,
+      hp: 64,
       passive: { kind: 'escalate', power: 3 },
       pattern: [
-        { kind: 'hit', power: 7 },
+        { kind: 'hit', power: 8 },
         { kind: 'shield', power: 0 },
-        { kind: 'hit', power: 9 },
+        { kind: 'hit', power: 10 },
         { kind: 'charge', power: 0 },
-        { kind: 'hit', power: 22 },
+        { kind: 'hit', power: 24 },
         { kind: 'shield', power: 0 },
       ],
     },
