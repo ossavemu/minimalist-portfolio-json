@@ -69,9 +69,11 @@ To customize the portfolio:
 
 - Commit and Refactor open a 10-second quiz (`<dialog>`): a right answer multiplies the damage ×1.5, and the third right answer in a row is a critical hit ×3 (any miss, timeout or skip resets the combo; it also resets when a boss starts). Each boss asks about one topic; the first option in `questions[boss][n].a` is the right one (the UI shuffles them).
 - "Write tests" blocks a whole hit but not twice in a row, and the boss recovers 20% of its current HP (rounded down). Each boss has one passive (repeat penalty, regeneration, escalation).
-- A retry starts with the HP and coffees the player had when the boss started, but never less than `RETRY_MIN_HP` and `RETRY_MIN_HEALS`, so a run cannot get stuck.
+- Skills: after boss 1 and boss 2 the player picks 1 of `PERK.CHOICES` random skills (20 in `PerkKey`, numbers in `PERK`, emoji in `PERK_EMOJI`, texts in `playground.battle.perks`), so a run holds at most 2. A skill text reads its numbers through `PERK_VALUES` in `battle.ts`: add the value there when a text gets a new `{placeholder}`.
+- On a loss the player chooses: retry that boss without any skill, or start from scratch. A retry starts with the HP and coffees the player had when the boss started, but never less than `RETRY_MIN_HP` and `RETRY_MIN_HEALS`, so a run cannot get stuck.
+- Stats (runs, wins, deaths, bosses beaten, best turns, skill picks) live in one versioned JSON record in localStorage (`STORAGE_KEYS.BOSS_RUSH_STATS`, `src/scripts/playground/stats.ts`), read defensively and saved on every change; the old `bossRushBest` key is migrated once.
 - The coach (`suggestion()`) recommends a move each turn and the button glows. It is the same policy as the balance simulator.
-- Balance, checked by a simulator that plays every move sequence: following the coach and answering everything right wins with 17 HP in 19 turns; with no right answers no sequence wins; Memory Leak cannot be beaten without right answers even from full HP. If you change a number, re-run that kind of check so the game stays hard but winnable for a person who retries.
+- Balance, checked by simulators: without skills, following the coach and answering everything right wins with 17 HP in 19 turns, no sequence wins with no right answers, and Memory Leak cannot be beaten without right answers even from full HP. With random skills, a player who knows half the answers wins a first try about 47% of the time (24% without skills); each skill, forced after boss 1, lands between 33% and 68%. If you change a number, re-run that kind of check so the game stays hard but winnable for a person who retries.
 
 ## Import Alias
 

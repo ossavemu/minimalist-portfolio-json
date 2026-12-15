@@ -1,6 +1,6 @@
 ---
 import Section from '@/components/Section.astro';
-import { BATTLE, COMPONENT_IDS, CSS_CLASSES, LANGUAGE_LABELS, SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
+import { BATTLE, PERK, COMPONENT_IDS, CSS_CLASSES, LANGUAGE_LABELS, SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
 
 const currentLang = toLanguage(Astro.currentLocale);
 const text = LANGUAGE_LABELS[currentLang].playground;
@@ -15,7 +15,8 @@ const fillRules = (rule: string) =>
     .replace('{combo}', String(BATTLE.COMBO_LENGTH))
     .replace('{critical}', String(BATTLE.CRITICAL_MULTIPLIER))
     .replace('{retryHp}', String(BATTLE.RETRY_MIN_HP))
-    .replace('{retryHeals}', String(BATTLE.RETRY_MIN_HEALS));
+    .replace('{retryHeals}', String(BATTLE.RETRY_MIN_HEALS))
+    .replace('{choices}', String(PERK.CHOICES));
 const quizTitle = battle.quiz.title.replace('{multiplier}', String(BATTLE.QUIZ_MULTIPLIER));
 const quizPrompt = fillRules(battle.quiz.prompt);
 const actions = [
@@ -35,6 +36,17 @@ const actions = [
           <span aria-hidden="true" data-sound-icon>🔊</span>
         </button>
       </div>
+
+      <dl class="stats" data-stats aria-live="polite">
+        {
+          (['runs', 'wins', 'deaths', 'best', 'winRate'] as const).map((key) => (
+            <div>
+              <dt>{battle.stats[key]}</dt>
+              <dd data-stat-value={key}>{battle.stats.none}</dd>
+            </div>
+          ))
+        }
+      </dl>
 
       <div class="intro-block" data-intro>
         <p class="intro">{battle.story}</p>
@@ -65,6 +77,8 @@ const actions = [
           <div><dt>{battle.passive}</dt><dd data-passive></dd></div>
           <div><dt>{battle.topic}</dt><dd data-topic></dd></div>
         </dl>
+        <p class="skills" aria-live="polite"><span class="skills-label">{battle.skills}:</span> <span class="skills-list" data-skills></span></p>
+
         <div class="status">
           <p class="next"><span>{battle.next}:</span> <strong data-next></strong></p>
           <p class="combo" data-combo data-ready="false">
@@ -92,6 +106,7 @@ const actions = [
       <p class="log" role="log" aria-live="polite" data-log></p>
       <div class="buttons">
         <button type="button" class="primary" data-battle-start>{battle.start}</button>
+        <button type="button" class="secondary" data-battle-restart hidden>{battle.restart}</button>
       </div>
 
       <dialog class="quiz" data-quiz aria-labelledby="quiz-title" aria-describedby="quiz-question">
@@ -103,6 +118,12 @@ const actions = [
         <div class="quiz-options" data-quiz-options></div>
         <p class="quiz-feedback" role="status" aria-live="assertive" data-quiz-feedback></p>
         <button type="button" class="link" data-quiz-skip>{battle.quiz.skip}</button>
+      </dialog>
+
+      <dialog class="quiz perk-dialog" data-perk aria-labelledby="perk-title" aria-describedby="perk-intro">
+        <p class="quiz-kicker" id="perk-title">✨ {battle.perkTitle}</p>
+        <p class="quiz-prompt" id="perk-intro" data-perk-intro></p>
+        <div class="perk-options" data-perk-options></div>
       </dialog>
 
       <noscript><p class="intro">{text.noScript}</p></noscript>
@@ -208,6 +229,63 @@ const actions = [
     transform: scale(0.97);
   }
 
+  .secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--cell-border);
+    border-radius: 999px;
+    background: var(--cell);
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .secondary:hover {
+    background: var(--control-hover);
+  }
+
+  .secondary[hidden] {
+    display: none;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .stats div {
+    padding: 8px 10px;
+    border-radius: var(--radius-control);
+    background: var(--chip);
+    text-align: center;
+  }
+
+  .stats dt {
+    color: var(--label-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .stats dd {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 560px) {
+    .stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
   button:disabled {
     opacity: 0.5;
     cursor: default;
@@ -300,6 +378,77 @@ const actions = [
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     color: var(--label-2);
+  }
+
+  .skills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--label-2);
+  }
+
+  .skills-label {
+    font-weight: 600;
+  }
+
+  .skills-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skills-list :global(.skill-chip) {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(175, 82, 222, 0.14);
+    color: var(--label);
+    font-weight: 600;
+  }
+
+  .perk-options {
+    display: grid;
+    gap: 10px;
+  }
+
+  .perk-options :global(.perk-card) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+    align-items: center;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--cell-border);
+    border-radius: 14px;
+    background: var(--cell);
+    color: var(--label);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+
+  .perk-options :global(.perk-card:hover),
+  .perk-options :global(.perk-card:focus-visible) {
+    border-color: #af52de;
+    background: rgba(175, 82, 222, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .perk-options :global(.perk-emoji) {
+    grid-row: span 2;
+    font-size: 1.75rem;
+  }
+
+  .perk-options :global(.perk-name) {
+    font-weight: 700;
+  }
+
+  .perk-options :global(.perk-text) {
+    color: var(--label-2);
+    font-size: 0.875rem;
+    line-height: 1.4;
   }
 
   .status {

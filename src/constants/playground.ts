@@ -36,6 +36,107 @@ export interface BossDefinition {
  *   player who answers 60% right finishes 94% of runs, 80% or more nearly all.
  * Re-run that simulation before changing any number here.
  */
+/**
+ * Skills (perks): after each of the first two bosses the player picks one of
+ * PERK_CHOICES random skills, so a run holds at most two and no two runs play
+ * the same. Each skill lasts until the run ends.
+ *
+ * Tuned with a simulator that plays the coach with random skill picks: a player
+ * who knows half the answers (and guesses the rest) wins a first try 47% of the
+ * time with skills (24% without). With one skill forced after boss 1, first-try
+ * wins range from 33% (rubberDuck) to 68% (tdd, hotReload); berserker lands at
+ * 58%. moreTime, technicalDebt and featureFlag depend on choices or speed the
+ * coach does not make, so the simulator cannot score them.
+ */
+export type PerkKey =
+  | 'secondChance'
+  | 'execute'
+  | 'selfHealing'
+  | 'strictTypes'
+  | 'espresso'
+  | 'moreTime'
+  | 'hotStreak'
+  | 'pairProgramming'
+  | 'hotReload'
+  | 'linter'
+  | 'rubberDuck'
+  | 'cleanTests'
+  | 'testSuite'
+  | 'rollback'
+  | 'backup'
+  | 'technicalDebt'
+  | 'hotDeploy'
+  | 'berserker'
+  | 'featureFlag'
+  | 'tdd';
+
+export const PERK_EMOJI: Record<PerkKey, string> = {
+  secondChance: '🔁',
+  execute: '🗡️',
+  selfHealing: '💚',
+  strictTypes: '🛡️',
+  espresso: '☕',
+  moreTime: '⏳',
+  hotStreak: '🔥',
+  pairProgramming: '🤝',
+  hotReload: '⚡',
+  linter: '🧹',
+  rubberDuck: '🦆',
+  cleanTests: '🧪',
+  testSuite: '🧱',
+  rollback: '↩️',
+  backup: '💾',
+  technicalDebt: '💣',
+  hotDeploy: '🚀',
+  berserker: '😤',
+  featureFlag: '🚩',
+  tdd: '🔬',
+};
+
+/** The numbers behind each skill. Labels read them through the same names. */
+export const PERK = {
+  /** Skills offered after a boss; the player keeps one. */
+  CHOICES: 3,
+  /** secondChance: wrong answers you may retry, per run. */
+  SECOND_CHANCES: 3,
+  /** execute: a boss at or below this share of its max HP (rounded down) dies to your next hit. */
+  EXECUTE_SHARE: 0.25,
+  /** selfHealing: HP recovered at the end of every turn. */
+  REGEN: 1,
+  /** strictTypes: damage removed from every boss hit (never below 1). */
+  ARMOR: 1,
+  /** moreTime: extra seconds per question. */
+  EXTRA_SECONDS: 5,
+  /** hotStreak: misses per boss that do not break the combo. */
+  STREAK_SAVES: 2,
+  /** pairProgramming: share of the damage you deal that heals you (rounded down). */
+  LIFESTEAL: 0.15,
+  /** hotReload: turns removed from Refactor's cooldown. */
+  COOLDOWN_CUT: 2,
+  /** testSuite: extra damage on your next Commit or Refactor after you block. */
+  BLOCK_ATTACK_BONUS: 4,
+  /** linter: extra Commit damage. */
+  COMMIT_BONUS: 2,
+  /** rollback: share of a blocked hit sent back to the boss (rounded down). */
+  COUNTER_SHARE: 0.25,
+  /** backup: HP you keep when a hit would take you down (once per run). */
+  BACKUP_HP: 12,
+  /** technicalDebt: HP paid per turn of Refactor's wait when you use it early (never below 1 HP). */
+  DEBT_HP_PER_TURN: 5,
+  /** hotDeploy: a right answer within this many seconds adds FAST_BONUS base damage. */
+  FAST_SECONDS: 3,
+  FAST_BONUS: 4,
+  /** hotDeploy: a wrong answer costs this HP (never below 1 HP). */
+  BUG_DAMAGE: 3,
+  /** berserker: active at or below this share of max HP; adds damage and ignores the shield. */
+  BERSERK_AT: 0.35,
+  BERSERK_BONUS: 3,
+  /** featureFlag: a skip keeps the combo and the next boss hit loses this much damage. */
+  FLAG_REDUCTION: 5,
+  /** tdd: after a block, the next Commit or Refactor is multiplied again and ignores the shield. */
+  TDD_MULTIPLIER: 1.5,
+} as const;
+
 export const BATTLE = {
   PLAYER_EMOJI: '🧑‍💻',
   COACH_EMOJI: '🦉',
