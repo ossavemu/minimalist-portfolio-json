@@ -16,6 +16,8 @@ export interface BossRushStats {
   bossesBeaten: number;
   /** Fewest turns to win, or null before the first win. */
   bestTurns: number | null;
+  /** Times the player beat Claude Code, the fourth boss unlocked by the first win. */
+  claudeWins: number;
   perkPicks: Partial<Record<PerkKey, number>>;
 }
 
@@ -28,6 +30,7 @@ const emptyStats = (): BossRushStats => ({
   deaths: 0,
   bossesBeaten: 0,
   bestTurns: null,
+  claudeWins: 0,
   perkPicks: {},
 });
 
@@ -57,6 +60,7 @@ function parse(raw: string | null): BossRushStats | null {
       deaths: count(record.deaths),
       bossesBeaten: count(record.bossesBeaten),
       bestTurns: best > 0 ? best : null,
+      claudeWins: count(record.claudeWins),
       perkPicks: picks,
     };
   } catch {
