@@ -211,9 +211,7 @@
         "Microservices",
         "DevOps",
         "CI/CD"
-      ],
-      "url": "https://github.com/ossavemu/clientfy-migration",
-      "github": "https://github.com/ossavemu/clientfy-migration"
+      ]
     },
     {
       "name": "EdutekaLab | AI-Powered Educational Platform",
@@ -226,8 +224,129 @@
         "Education Tech",
         "Gamification"
       ],
-      "url": "https://eduteka.icesi.edu.co/cuenta/iniciar-sesion",
-      "github": "https://github.com/ossavemu/edutekalab"
+      "url": "https://eduteka.icesi.edu.co/cuenta/iniciar-sesion"
+    },
+    {
+      "name": "Clientfy Assistant | WhatsApp AI for Small Shops",
+      "isActive": true,
+      "description": "A shop links its WhatsApp with a QR code and an AI assistant answers its customers from the shop's own data, books and moves appointments against the real agenda, understands voice notes, photos and PDFs, and hands the chat to the owner when a person is needed. Includes a public booking page.",
+      "highlights": [
+        "Astro",
+        "Node.js",
+        "Baileys",
+        "Turso",
+        "Drizzle",
+        "Gemini"
+      ],
+      "url": "https://github.com/ossavemu/ws-agents",
+      "github": "https://github.com/ossavemu/ws-agents"
+    },
+    {
+      "name": "agent-review | Pre-merge AI Code Review",
+      "isActive": true,
+      "description": "A Claude Code skill that sets up a decision-based AI code review for a repository: deterministic checks first, investigator agents write yes/no probes, an independent model scores them, and a CI gate blocks the merge until the exact commit is approved. Bilingual documentation site.",
+      "highlights": [
+        "Claude Code",
+        "AI Agents",
+        "CI",
+        "Python",
+        "GitHub Actions"
+      ],
+      "url": "https://ossavemu.github.io/agent-review/",
+      "github": "https://github.com/ossavemu/agent-review"
+    },
+    {
+      "name": "backlog-agent | Multiplatform Task App",
+      "isActive": true,
+      "description": "Personal Android and iOS app to see and move tasks across Jira, a self-hosted hub and the phone. The hub, a small JVM server, lets a Claude Code session post progress reports and schedule alarms that ring on the phone.",
+      "highlights": [
+        "Kotlin Multiplatform",
+        "Compose",
+        "Swift",
+        "SQLite",
+        "Jira API"
+      ],
+      "url": "https://github.com/ossavemu/backlog-agent",
+      "github": "https://github.com/ossavemu/backlog-agent"
+    },
+    {
+      "name": "G-code Generator | CNC Door Manufacturing",
+      "isActive": false,
+      "description": "Python system that turns door specifications in JSON (dimensions, hinges, bores, flush pulls, cuts) into G-code for AXYZ 4010 CNC routers running EgtCam5, with coordinate translation, tool changes and input validation.",
+      "highlights": [
+        "Python",
+        "G-code",
+        "CNC",
+        "JSON"
+      ],
+      "url": "https://github.com/ossavemu/gcode",
+      "github": "https://github.com/ossavemu/gcode"
+    },
+    {
+      "name": "ClientFy Factory | Cloud Instance Service",
+      "isActive": false,
+      "description": "Go service that creates, restarts and lists ClientFy instances and snapshots on DigitalOcean and initializes them over SSH, organized with a use-case-first (screaming) architecture.",
+      "highlights": [
+        "Go",
+        "DigitalOcean",
+        "SSH",
+        "REST API"
+      ],
+      "url": "https://github.com/ossavemu/clientfy-factory",
+      "github": "https://github.com/ossavemu/clientfy-factory"
+    },
+    {
+      "name": "ClientFy Bot | WhatsApp Scheduling",
+      "isActive": false,
+      "description": "Conversational WhatsApp bot that books appointments from text or voice notes: checks real-time availability, suggests other times, creates Google Calendar events and Zoom links, and sends email confirmations.",
+      "highlights": [
+        "Node.js",
+        "OpenAI",
+        "PostgreSQL",
+        "Google Calendar",
+        "Zoom API"
+      ],
+      "url": "https://github.com/ossavemu/ClientFyAdmin",
+      "github": "https://github.com/ossavemu/ClientFyAdmin"
+    },
+    {
+      "name": "Recycling App | FastAPI + Oracle",
+      "isActive": false,
+      "description": "Web app for a recycling project with a FastAPI backend and an Oracle database in Docker, with its schema and business logic written in SQL and PL/SQL scripts.",
+      "highlights": [
+        "Python",
+        "FastAPI",
+        "Oracle",
+        "PL/SQL",
+        "Docker"
+      ],
+      "url": "https://github.com/ossavemu/fast-api-oracle",
+      "github": "https://github.com/ossavemu/fast-api-oracle"
+    },
+    {
+      "name": "Prompt Cutter | Text Splitter for LLMs",
+      "isActive": false,
+      "description": "Web app that splits long texts into 4,000-character fragments so they fit in a language model prompt.",
+      "highlights": [
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "url": "https://github.com/ossavemu/promptc",
+      "github": "https://github.com/ossavemu/promptc"
+    },
+    {
+      "name": "This Portfolio | Astro + JSON Resume",
+      "isActive": true,
+      "description": "Bilingual site rendered from JSON Resume data, with an Apple-style design, a print-ready CV, a command palette and a turn-based boss-rush game with a timed quiz bonus.",
+      "highlights": [
+        "Astro",
+        "TypeScript",
+        "CSS",
+        "JSON Resume"
+      ],
+      "url": "https://portfolio-os-pi.vercel.app/",
+      "github": "https://github.com/ossavemu/minimalist-portfolio-json"
     }
   ]
 }
