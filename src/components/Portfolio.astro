@@ -5,6 +5,7 @@ import About from '@/components/sections/About.astro';
 import Education from '@/components/sections/Education.astro';
 import Experience from '@/components/sections/Experience.astro';
 import Hero from '@/components/sections/Hero.astro';
+import Playground from '@/components/sections/Playground.astro';
 import Projects from '@/components/sections/Projects.astro';
 import Skills from '@/components/sections/Skills.astro';
 import { LANGUAGE_LABELS, toLanguage } from '@/constants';
@@ -27,6 +28,7 @@ const title = LANGUAGE_LABELS[currentLang].pageTitle(name, label);
     <Education data={cvData} />
     <Projects data={cvData} />
     <Skills data={cvData} />
+    <Playground data={cvData} />
   </main>
   <KeyboardManager data={cvData} />
 </Layout>

@@ -63,6 +63,10 @@ To customize the portfolio:
 
 `src/layouts/Layout.astro` holds the design tokens (light, dark, increased contrast, reduced transparency), the fixed background layer and the print stylesheet. Cards use a translucent material; Liquid Glass (`.glass`) is only for the floating toolbar and the command palette. Keep every text pair at WCAG AA (4.5:1) in both color schemes.
 
+## Playground (Boss Rush)
+
+`src/components/sections/Playground.astro` renders a turn-based game at the bottom of the page (also reachable from the command palette). Rules live in `src/scripts/playground/battle.ts`; every number and boss pattern lives in `BATTLE` (`src/constants/playground.ts`). The balance was checked with a simulator that plays every move sequence (best run ends with 17 HP; button-mashing loses). If you change a number, re-run that kind of check so the game stays winnable for a person who retries.
+
 ## Import Alias
 
 The project uses `@/` for src directory imports, configured in `tsconfig.json`.

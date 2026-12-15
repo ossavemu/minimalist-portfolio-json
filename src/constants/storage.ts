@@ -1,5 +1,6 @@
 export const STORAGE_KEYS = {
   LANGUAGE: 'language',
+  BOSS_RUSH_BEST: 'bossRushBest',
 } as const;
 
 export const STORAGE_VALUES = {
