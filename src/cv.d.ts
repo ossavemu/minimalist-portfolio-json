@@ -16,7 +16,8 @@ export interface CV {
 interface Basics {
   name: string
   label: string
-  image: string
+  /** Not used: the photo is configured in src/constants/profile.ts */
+  image?: string
   email: string
   phone: string
   url: string

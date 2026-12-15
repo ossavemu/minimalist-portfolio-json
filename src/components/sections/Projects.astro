@@ -1,9 +1,8 @@
 ---
-import GitHub from "@/icons/GitHub.astro"
-import Section from "../Section.astro"
-import type { CV } from "@/cv"
-import { SECTION_TITLES } from '@/constants';
-import type { Language } from '@/constants';
+import GitHub from '@/icons/GitHub.astro';
+import Section from '../Section.astro';
+import type { CV } from '@/cv';
+import { LANGUAGE_LABELS, SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
 
 interface Props {
   data: CV;
@@ -11,147 +10,174 @@ interface Props {
 
 const { data } = Astro.props;
 const projects = data.projects;
-
-// Get current language from Astro's i18n
-const currentLang = (Astro.currentLocale || 'en') as Language;
+const currentLang = toLanguage(Astro.currentLocale);
+const labels = LANGUAGE_LABELS[currentLang];
 ---
 
-<Section title={SECTION_TITLES.PROJECTS[currentLang]}>
-  <ul>
+<Section id={SECTION_IDS.PROJECTS} title={SECTION_TITLES.PROJECTS[currentLang]}>
+  <ul class="projects">
     {
-      projects.map(
-        ({ url, description, highlights, name, isActive, github }) => {
-          return (
-            <li>
-              <article>
-                <header>
-                  <h3>
-                    <a href={url} target="_blank" title={`Ver el proyecto ${name}`}>
-                      {name}
-                    </a>
-                    {isActive && <span>•</span>}
-                    {github && (
-                      <a
-                        class="github-code-link"
-                        href={github}
-                        target="_blank"
-                        title={`Ver código fuente del proyecto ${name}`}
-                      >
-                        <GitHub />
-                      </a>
-                    )}
-                  </h3>
-                  <p>{description}</p>
-                </header>
-                <footer>
-                  {highlights.map((highlight) => {
-                    return <span>{highlight}</span>
-                  })}
-                </footer>
-              </article>
-            </li>
-          )
-        }
-      )
+      projects.map(({ url, description, highlights, name, isActive, github }) => (
+        <li>
+          <article>
+            <header>
+              <h3>
+                <a href={url} target="_blank" rel="noopener noreferrer" title={labels.viewProject(name)}>
+                  {name}
+                </a>
+              </h3>
+              {github && (
+                <a
+                  class="source no-print"
+                  href={github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={labels.viewSource(name)}
+                  title={labels.viewSource(name)}
+                >
+                  <GitHub />
+                </a>
+              )}
+            </header>
+            {isActive && <p class="badge">{labels.activeProject}</p>}
+            <p class="description">{description}</p>
+            <ul class="tags" aria-label={labels.technologies}>
+              {highlights.map((highlight) => (
+                <>
+                  <li>{highlight}</li>{' '}
+                </>
+              ))}
+            </ul>
+          </article>
+        </li>
+      ))
     }
   </ul>
 </Section>
 
 <style>
-  ul {
+  .projects {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-    margin-inline: -16px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
   }
 
   article {
-    border-radius: 8px;
-    border: 1px solid #f2f2f2;
-    gap: 16px;
     display: flex;
     flex-direction: column;
-    padding: 16px;
+    gap: 8px;
     height: 100%;
+    padding: 16px;
+    border-radius: var(--radius-cell);
+    background: var(--cell);
+    border: 1px solid var(--cell-border);
   }
 
-  article header {
-    flex: 1;
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
   }
 
-  article h3 {
-    margin-bottom: 4px;
+  h3 {
+    font-size: 1rem;
+    line-height: 1.3;
+    font-weight: 600;
   }
 
-  article a {
-    color: #111;
+  h3 a {
+    color: inherit;
   }
 
-  article a:hover {
-    text-decoration: underline;
+  .source {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: -6px -6px 0 0;
+    border-radius: 50%;
+    color: var(--label-2);
   }
 
-  article p {
+  .source:hover {
+    background: var(--control-hover);
+  }
+
+  .badge {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--success-fill);
+    color: var(--success-text);
     font-size: 0.75rem;
-    line-height: 1.2rem;
-    margin-bottom: 4px;
+    font-weight: 600;
   }
 
-  article h3 span {
-    color: rgb(0, 188, 47);
-    animation-name: flicker;
-    animation-duration: 3s;
-    animation-timing-function: ease-in;
-    animation-iteration-count: infinite;
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
   }
 
-  footer {
+  .description {
+    flex: 1;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    font-size: 0.6rem;
+    gap: 6px;
   }
 
-  footer span {
+  .tags li {
+    padding: 3px 8px;
     border-radius: 6px;
-    background: #eee;
-    color: #444;
-    font-size: 0.6rem;
-    font-weight: 500;
-    padding: 0.2rem 0.6rem;
-  }
-
-  .github-code-link {
-    margin-left: 5px;
-  }
-
-  @keyframes flicker {
-    0% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.25;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-
-  @media (width <= 700px) {
-    ul {
-      margin-inline: 0px;
-    }
-
-    article {
-      border: none;
-      box-shadow: 0 1px 1px #f2f2f2;
-      padding: 0 0 16px 0;
-    }
+    background: var(--chip);
+    color: var(--label-2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
   }
 
   @media print {
-    article h3 span {
-      animation-name: none;
+    .projects {
+      grid-template-columns: 1fr 1fr;
+      gap: 8pt;
+    }
+
+    article {
+      padding: 0;
+      border: 0;
+      background: none;
+      gap: 3pt;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+    }
+
+    .badge {
+      display: none;
+    }
+
+    .description {
+      font-size: 9.5pt;
+    }
+
+    .tags li {
+      padding: 0 4pt;
+      border: 1px solid var(--separator);
+      font-size: 8pt;
     }
   }
 </style>

@@ -1,8 +1,7 @@
 ---
-import Section from "../Section.astro"
-import type { CV } from "@/cv"
-import { SECTION_TITLES } from '@/constants';
-import type { Language } from '@/constants';
+import Section from '../Section.astro';
+import type { CV } from '@/cv';
+import { SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
 
 interface Props {
   data: CV;
@@ -10,13 +9,29 @@ interface Props {
 
 const { data } = Astro.props;
 const { summary } = data.basics;
-
-// Get current language from Astro's i18n
-const currentLang = (Astro.currentLocale || 'en') as Language;
+const currentLang = toLanguage(Astro.currentLocale);
 ---
 
-<Section title={SECTION_TITLES.ABOUT[currentLang]}>
-  <p>
-    {summary}
-  </p>
+<Section id={SECTION_IDS.ABOUT} title={SECTION_TITLES.ABOUT[currentLang]}>
+  <p>{summary}</p>
 </Section>
+
+<style>
+  p {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  @media (width <= 700px) {
+    p {
+      font-size: 1rem;
+    }
+  }
+
+  @media print {
+    p {
+      font-size: 10.5pt;
+      line-height: 1.45;
+    }
+  }
+</style>

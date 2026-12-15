@@ -1,0 +1,54 @@
+---
+import KeyboardManager from '@/components/KeyboardManager.astro';
+import Toolbar from '@/components/Toolbar.astro';
+import About from '@/components/sections/About.astro';
+import Education from '@/components/sections/Education.astro';
+import Experience from '@/components/sections/Experience.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Projects from '@/components/sections/Projects.astro';
+import Skills from '@/components/sections/Skills.astro';
+import { LANGUAGE_LABELS, toLanguage } from '@/constants';
+import { getCVData } from '@/i18n';
+import Layout from '@/layouts/Layout.astro';
+
+// Shared by / (English) and /es/ (Spanish): the locale comes from the route.
+const currentLang = toLanguage(Astro.currentLocale);
+const cvData = getCVData(currentLang);
+const { name, label } = cvData.basics;
+const title = LANGUAGE_LABELS[currentLang].pageTitle(name, label);
+---
+
+<Layout title={title} currentLang={currentLang}>
+  <Toolbar />
+  <main>
+    <Hero data={cvData} />
+    <About data={cvData} />
+    <Experience data={cvData} />
+    <Education data={cvData} />
+    <Projects data={cvData} />
+    <Skills data={cvData} />
+  </main>
+  <KeyboardManager data={cvData} />
+</Layout>
+
+<style>
+  main {
+    width: 100%;
+    max-width: 784px;
+    margin: 0 auto;
+    padding: 88px 32px 64px;
+  }
+
+  @media (width <= 700px) {
+    main {
+      padding: 72px 12px 32px;
+    }
+  }
+
+  @media print {
+    main {
+      max-width: none;
+      padding: 0;
+    }
+  }
+</style>

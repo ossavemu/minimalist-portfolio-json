@@ -1,6 +1,6 @@
 ---
 import type { Language } from '@/constants';
-import { META_DEFAULTS } from '@/constants';
+import { LANGUAGES, META_DEFAULTS, PROFILE_PHOTO } from '@/constants';
 import { getCVData } from '@/i18n';
 
 interface Props {
@@ -11,7 +11,14 @@ interface Props {
 const { title, currentLang } = Astro.props;
 
 const cvData = getCVData(currentLang);
-const { image, summary, url } = cvData.basics;
+const { summary, url } = cvData.basics;
+const siteUrl = url.endsWith('/') ? url : `${url}/`;
+const ogImage = new URL(PROFILE_PHOTO, siteUrl).href;
+const canonical = new URL(currentLang === LANGUAGES.ES ? 'es/' : '', siteUrl).href;
+const alternates = [LANGUAGES.EN, LANGUAGES.ES].map((lang) => ({
+  lang,
+  href: new URL(lang === LANGUAGES.ES ? 'es/' : '', siteUrl).href,
+}));
 ---
 
 <!doctype html>
@@ -20,103 +27,228 @@ const { image, summary, url } = cvData.basics;
     <meta charset="UTF-8" />
     <title>{title}</title>
     <meta name="description" content={summary} />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#c7d6ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070a1f" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href={image} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map(({ lang, href }) => <link rel="alternate" hreflang={lang} href={href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
+    <link rel="preload" as="image" href={PROFILE_PHOTO} />
 
-    <meta property="og:url" content={url} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:type" content={META_DEFAULTS.OG_TYPE} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={summary} />
-    <meta property="og:image" content="" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={currentLang === LANGUAGES.ES ? 'es_CO' : 'en_US'} />
 
     <meta name="twitter:card" content={META_DEFAULTS.TWITTER_CARD} />
-    <meta property="twitter:domain" content={url.split('//')[1] ?? ''} />
-    <meta property="twitter:url" content={url} />
+    <meta property="twitter:domain" content={siteUrl.split('//')[1]?.replace(/\/$/, '') ?? ''} />
+    <meta property="twitter:url" content={canonical} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={summary} />
-    <meta name="twitter:image" content="" />
+    <meta name="twitter:image" content={ogImage} />
   </head>
   <body>
+    <div class="backdrop no-print" aria-hidden="true"></div>
     <slot />
   </body>
 </html>
 
 <style is:global>
-  html {
-    font-family:
-      Menlo,
-      Monaco,
-      Lucida Console,
-      'Courier New',
-      Courier,
-      monospace;
-    background: transparent;
-    letter-spacing: -0.025rem;
-    overflow-x: hidden;
+  /* ---------------------------------------------------------------
+     Design tokens. Light is the default; dark follows the system
+     (no in-page appearance switch, per dark-mode.md › Best practices).
+     Contrast figures are in the PR description.
+     --------------------------------------------------------------- */
+  :root {
+    color-scheme: light dark;
+
+    --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
+      'Helvetica Neue', Arial, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
+      Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas,
+      'Liberation Mono', monospace;
+
+    --canvas: #c7d6ff; /* html background: what shows during overscroll bounce */
+    --label: #1d1d1f;
+    --label-2: #3a3a42;
+    --label-3: #4b4b53;
+    --accent: #004fa8;
+    --accent-fill: #0071e3;
+    --accent-fill-hover: #0062c4;
+    --on-accent: #ffffff;
+    --success-text: #146c2e;
+    --success-fill: rgba(52, 199, 89, 0.16);
+
+    --card: rgba(255, 255, 255, 0.8);
+    --card-border: rgba(255, 255, 255, 0.7);
+    --cell: rgba(255, 255, 255, 0.62);
+    --cell-border: rgba(60, 60, 67, 0.1);
+    --separator: rgba(60, 60, 67, 0.16);
+    --chip: rgba(116, 116, 128, 0.12);
+    --control: rgba(116, 116, 128, 0.1);
+    --control-hover: rgba(116, 116, 128, 0.18);
+    --shadow: 0 1px 2px rgba(10, 20, 60, 0.06), 0 12px 32px rgba(10, 20, 60, 0.12);
+
+    --glass: rgba(255, 255, 255, 0.58);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(10, 20, 60, 0.16);
+
+    --veil: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.28));
+
+    --radius-card: 22px;
+    --radius-cell: 14px;
+    --radius-control: 10px;
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --focus-ring: 0 0 0 3px rgba(0, 113, 227, 0.55);
   }
 
-  body,
-  figure {
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --canvas: #070a1f;
+      --label: #f5f5f7;
+      --label-2: rgba(235, 235, 245, 0.84);
+      --label-3: rgba(235, 235, 245, 0.7);
+      --accent: #5eb0ff;
+      --accent-fill: #0067d6;
+      --accent-fill-hover: #0058b8;
+      --success-text: #4cd471;
+      --success-fill: rgba(48, 209, 88, 0.16);
+
+      --card: rgba(22, 22, 28, 0.76);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --cell: rgba(255, 255, 255, 0.05);
+      --cell-border: rgba(255, 255, 255, 0.08);
+      --separator: rgba(255, 255, 255, 0.12);
+      --chip: rgba(255, 255, 255, 0.1);
+      --control: rgba(255, 255, 255, 0.1);
+      --control-hover: rgba(255, 255, 255, 0.18);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+
+      --glass: rgba(40, 40, 48, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.4);
+
+      --veil: linear-gradient(180deg, rgba(4, 6, 24, 0.45), rgba(4, 6, 24, 0.62));
+      --focus-ring: 0 0 0 3px rgba(94, 176, 255, 0.7);
+    }
+  }
+
+  /* Increase Contrast: thicker, more opaque surfaces and stronger separators */
+  @media (prefers-contrast: more) {
+    :root {
+      --card: rgba(255, 255, 255, 0.96);
+      --cell: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.35);
+      --cell-border: rgba(0, 0, 0, 0.3);
+      --separator: rgba(0, 0, 0, 0.35);
+      --label-2: #1d1d1f;
+      --label-3: #2c2c31;
+      --glass: rgba(255, 255, 255, 0.96);
+      --glass-border: rgba(0, 0, 0, 0.4);
+    }
+  }
+  @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+    :root {
+      --card: rgba(12, 12, 16, 0.97);
+      --cell: #16161c;
+      --card-border: rgba(255, 255, 255, 0.4);
+      --cell-border: rgba(255, 255, 255, 0.3);
+      --separator: rgba(255, 255, 255, 0.35);
+      --label-2: #f5f5f7;
+      --label-3: #e2e2e8;
+      --glass: rgba(20, 20, 26, 0.97);
+      --glass-border: rgba(255, 255, 255, 0.45);
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     Page and background.
+     The background is a position: fixed layer (.backdrop), not
+     background-attachment: fixed on <body>. That property repaints the
+     whole image on every scroll frame, is ignored by iOS Safari, and
+     only covers the first viewport on some engines, so the page jumped
+     and flashed a white band at the edges. The html element gets a
+     solid --canvas color, so overscroll bounce shows a matching color.
+     --------------------------------------------------------------- */
+  html {
+    background-color: var(--canvas);
+    font-family: var(--font-text);
+    color: var(--label);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 84px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    /* Background */
-    background-image: url('/bg.webp');
-    background-color: rgba(255, 255, 255, 0.18);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    background-blend-mode: screen;
-
-    /* Layout */
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-
-    /* Scrollbar */
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  body::-webkit-scrollbar {
-    display: none;
-  }
-
-  a {
-    text-decoration: none;
-    color: #2563eb;
-    font-weight: 500;
-    transition: color 0.2s ease;
-  }
-
-  a:hover {
-    color: #1d4ed8;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  }
-
-  /* Improve readability for other text elements */
-  span, 
-  div, 
-  time {
-    color: #475569;
-  }
-
-  /* Make important text more readable */
-  strong, 
-  b {
-    color: #1e293b;
-    font-weight: 600;
-  }
-
-  ul {
-    list-style: none;
     margin: 0;
-    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* clip, not hidden: hidden would turn <body> into a second scroll
+       container next to the viewport, which causes scroll jumps */
+    overflow-x: clip;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    background-color: var(--canvas);
+    background-image: var(--veil), url('/bg.webp');
+    background-image: var(--veil), image-set(url('/bg.avif') type('image/avif'), url('/bg.webp') type('image/webp'));
+    background-size: cover;
+    background-position: center 30%;
+    /* its own compositor layer: scrolling never repaints it */
+    transform: translateZ(0);
+  }
+
+  /* Mesh-gradient glow: adds the colour the photo lacks */
+  .backdrop::before {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(40% 35% at 18% 22%, rgba(0, 200, 255, 0.42), transparent 70%),
+      radial-gradient(38% 40% at 85% 30%, rgba(150, 70, 255, 0.4), transparent 70%),
+      radial-gradient(45% 40% at 70% 88%, rgba(255, 70, 160, 0.22), transparent 70%),
+      radial-gradient(40% 40% at 15% 85%, rgba(40, 90, 255, 0.35), transparent 70%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .backdrop::before {
+      animation: drift 40s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translate3d(-3%, -2%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(3%, 2%, 0) scale(1.06);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .backdrop {
+      background-image: var(--veil), url('/bg-1280.webp');
+      background-image: var(--veil), image-set(url('/bg-1280.avif') type('image/avif'), url('/bg-1280.webp') type('image/webp'));
+    }
   }
 
   *,
@@ -128,41 +260,139 @@ const { image, summary, url } = cvData.basics;
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  p,
+  figure {
     margin: 0;
-    font-family:
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      Roboto,
-      Oxygen,
-      Ubuntu,
-      Cantarell,
-      'Open Sans',
-      'Helvetica Neue',
-      sans-serif;
-    color: #1e293b;
-    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
-    font-weight: 700;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--label);
+    text-wrap: balance;
   }
 
   p {
-    color: #334155;
-    font-size: 0.9rem;
-    line-height: 1.6;
-    margin: 0;
+    color: var(--label-2);
     text-wrap: pretty;
-    font-weight: 500;
-    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.2);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    border-radius: 4px;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* Headings focused by the palette (for screen readers) need no ring */
+  [tabindex='-1']:focus {
+    box-shadow: none;
+  }
+
+  time,
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Liquid Glass: only for the floating functional layer (toolbar, palette) */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    :root {
+      --glass: var(--canvas);
+      --card: var(--canvas);
+    }
+    .glass,
+    .card {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    .backdrop::before {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   .print {
     display: none !important;
   }
 
+  /* ---------------------------------------------------------------
+     Print: a clean one-column CV on white paper.
+     --------------------------------------------------------------- */
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+
   @media print {
-    .no-print {
+    :root {
+      --label: #000;
+      --label-2: #1d1d1f;
+      --label-3: #3a3a42;
+      --accent: #000;
+      --separator: #c8c8cc;
+      --chip: transparent;
+      --cell: transparent;
+      --card: transparent;
+    }
+
+    html,
+    body {
+      background: #fff !important;
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+
+    .no-print,
+    #hotkeypad,
+    astro-dev-toolbar {
       display: none !important;
     }
 
@@ -170,12 +400,19 @@ const { image, summary, url } = cvData.basics;
       display: block !important;
     }
 
-    astro-dev-toolbar {
-      display: none !important;
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    article {
+    article,
+    li {
       break-inside: avoid;
+    }
+
+    h2,
+    h3 {
+      break-after: avoid;
     }
   }
 </style>
