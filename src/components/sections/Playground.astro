@@ -10,7 +10,10 @@ const fillRules = (rule: string) =>
     .replace('{seconds}', String(BATTLE.QUIZ_SECONDS))
     .replace('{multiplier}', String(BATTLE.QUIZ_MULTIPLIER))
     .replace('{heals}', String(BATTLE.HEALS_PER_RUN))
-    .replace('{between}', String(BATTLE.BETWEEN_HEAL));
+    .replace('{between}', String(BATTLE.BETWEEN_HEAL))
+    .replace('{gain}', String(BATTLE.BLOCK_BOSS_GAIN * 100))
+    .replace('{combo}', String(BATTLE.COMBO_LENGTH))
+    .replace('{critical}', String(BATTLE.CRITICAL_MULTIPLIER));
 const quizTitle = battle.quiz.title.replace('{multiplier}', String(BATTLE.QUIZ_MULTIPLIER));
 const quizPrompt = fillRules(battle.quiz.prompt);
 const actions = [
@@ -55,7 +58,13 @@ const actions = [
           <div><dt>{battle.passive}</dt><dd data-passive></dd></div>
           <div><dt>{battle.topic}</dt><dd data-topic></dd></div>
         </dl>
-        <p class="next"><span>{battle.next}:</span> <strong data-next></strong></p>
+        <div class="status">
+          <p class="next"><span>{battle.next}:</span> <strong data-next></strong></p>
+          <p class="combo" data-combo data-ready="false">
+            <span class="combo-dots" data-combo-dots aria-hidden="true"></span>
+            <span data-combo-text></span>
+          </p>
+        </div>
         <div class="coach" role="status" aria-live="polite">
           <span class="coach-avatar" aria-hidden="true">{BATTLE.COACH_EMOJI}</span>
           <p><strong>{battle.coach}:</strong> <span data-coach></span></p>
@@ -79,8 +88,8 @@ const actions = [
       </div>
 
       <dialog class="quiz" data-quiz aria-labelledby="quiz-title" aria-describedby="quiz-question">
-        <p class="quiz-kicker" id="quiz-title">⚡ {quizTitle}</p>
-        <p class="quiz-prompt">{quizPrompt}</p>
+        <p class="quiz-kicker" id="quiz-title" data-quiz-title>⚡ {quizTitle}</p>
+        <p class="quiz-prompt" data-quiz-prompt>{quizPrompt}</p>
         <div class="quiz-timer" data-quiz-timer aria-hidden="true"><span></span></div>
         <p class="quiz-seconds" data-quiz-seconds aria-live="off"></p>
         <h4 class="quiz-question" id="quiz-question" data-quiz-question></h4>
@@ -251,6 +260,61 @@ const actions = [
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     color: var(--label-2);
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .status .next {
+    flex: 1;
+  }
+
+  .combo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius-control);
+    background: var(--chip);
+    color: var(--label-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .combo-dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .combo-dots :global(i) {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--separator);
+    transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+
+  .combo-dots :global(i[data-on='true']) {
+    background: #ff6a00;
+    transform: scale(1.15);
+  }
+
+  .combo[data-ready='true'] {
+    background: rgba(255, 106, 0, 0.16);
+    color: #b34700;
+    animation: glow 1.4s ease-in-out infinite;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .combo[data-ready='true'] {
+      color: #ffb070;
+    }
   }
 
   .next {
@@ -452,6 +516,11 @@ const actions = [
   .playground :global(.float.bonus) {
     color: #ff9f0a;
     font-size: 1.2rem;
+  }
+
+  .playground :global(.float.critical) {
+    color: #ff6a00;
+    font-size: 1.45rem;
   }
 
   .quiz {

@@ -13,6 +13,8 @@ function isAction(value: string | undefined): value is Action {
   return (ACTIONS as readonly (string | undefined)[]).includes(value);
 }
 
+type FloatTone = 'damage' | 'heal' | 'info' | 'bonus' | 'critical';
+
 function shuffle<T>(items: readonly T[]): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -25,12 +27,16 @@ function shuffle<T>(items: readonly T[]): T[] {
 /**
  * Boss Rush: a turn-based fight against three bosses with fixed, repeating
  * patterns and one passive each. Commit and Refactor open a timed question
- * that multiplies the damage when answered right. The rules here must match
+ * that multiplies the damage when answered right; a streak of right answers
+ * ends in a critical hit. Writing tests blocks a hit but heals the boss a bit. The rules here must match
  * the balance simulation described in src/constants/playground.ts.
  */
 export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   const t = text.battle;
   const mult = BATTLE.QUIZ_MULTIPLIER;
+  const critical = BATTLE.CRITICAL_MULTIPLIER;
+  const comboLength = BATTLE.COMBO_LENGTH;
+  const gainPercent = BATTLE.BLOCK_BOSS_GAIN * 100;
   const arena = required<HTMLElement>(root, '[data-arena]');
   const intro = required<HTMLElement>(root, '[data-intro]');
   const startButton = required<HTMLButtonElement>(root, '[data-battle-start]');
@@ -46,10 +52,15 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   const playerBar = required<HTMLElement>(root, '[data-player-bar]');
   const playerHpText = required<HTMLElement>(root, '[data-player-hp]');
   const nextMove = required<HTMLElement>(root, '[data-next]');
+  const comboBox = required<HTMLElement>(root, '[data-combo]');
+  const comboDots = required<HTMLElement>(root, '[data-combo-dots]');
+  const comboText = required<HTMLElement>(root, '[data-combo-text]');
   const coach = required<HTMLElement>(root, '[data-coach]');
   const log = required<HTMLElement>(root, '[data-log]');
   const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-action]'));
   const dialog = required<HTMLDialogElement>(root, '[data-quiz]');
+  const quizTitle = required<HTMLElement>(dialog, '[data-quiz-title]');
+  const quizPrompt = required<HTMLElement>(dialog, '[data-quiz-prompt]');
   const quizQuestion = required<HTMLElement>(dialog, '[data-quiz-question]');
   const quizOptions = required<HTMLElement>(dialog, '[data-quiz-options]');
   const quizTimer = required<HTMLElement>(dialog, '[data-quiz-timer]');
@@ -66,6 +77,8 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   let cooldown = 0;
   let defending = false;
   let lastAction: Action | null = null;
+  // Right answers in a row; reaching COMBO_LENGTH makes that attack critical.
+  let streak = 0;
   let turns = 0;
   let busy = false;
   // What the player had when the current boss started, so a retry starts from there.
@@ -86,12 +99,15 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
     return move;
   }
 
-  /** Damage of a Commit or Refactor: repeated half, then the quiz bonus, then the shield. */
-  function damageOf(action: 'attack' | 'special', correct: boolean) {
+  /** The next right answer completes the combo. */
+  const criticalReady = () => streak + 1 >= comboLength;
+
+  /** Damage of a Commit or Refactor: repeated half, then the quiz bonus (or critical), then the shield. */
+  function damageOf(action: 'attack' | 'special', correct: boolean, isCritical = false) {
     let damage: number = action === 'special' ? BATTLE.SPECIAL : BATTLE.ATTACK;
     const repeated = boss().passive.kind === 'repeatHalf' && lastAction === action;
     if (repeated) damage = Math.ceil(damage / 2);
-    if (correct) damage = Math.ceil(damage * mult);
+    if (correct) damage = Math.ceil(damage * (isCritical ? critical : mult));
     const shielded = currentMove().kind === 'shield';
     if (shielded) damage = Math.ceil(damage / 2);
     return { damage, repeated, shielded };
@@ -100,12 +116,21 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   const canDefend = () => lastAction !== 'defend';
   const isBig = (move: BossMove) => (move.kind === 'hit' || move.kind === 'drain') && move.power >= BATTLE.BIG_HIT;
 
-  /** The coach's pick. It is the strategy the balance simulation was tuned against. */
+  /** The coach's pick, plus a heads-up when the next right answer is a critical hit. */
   function suggestion(): { action: Action; tip: string } {
+    const pick = coachPick();
+    if ((pick.action === 'attack' || pick.action === 'special') && criticalReady()) {
+      pick.tip += fill(t.tips.comboReady, { streak, combo: comboLength, critical });
+    }
+    return pick;
+  }
+
+  /** The strategy the balance simulation was tuned against. */
+  function coachPick(): { action: Action; tip: string } {
     const move = currentMove();
     const { passive } = boss();
     if (isBig(move)) {
-      if (canDefend()) return { action: 'defend', tip: fill(t.tips.block, { power: move.power }) };
+      if (canDefend()) return { action: 'defend', tip: fill(t.tips.block, { power: move.power, gain: gainPercent }) };
       return { action: 'attack', tip: t.tips.blockedAlready };
     }
     if (playerHp <= BATTLE.PLAYER_HP * BATTLE.COACH_HEAL_AT && healsLeft > 0) return { action: 'heal', tip: t.tips.heal };
@@ -141,7 +166,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   }
 
   /** A number that floats up from a fighter: damage, healing or a status. */
-  function floatText(target: HTMLElement, value: string, tone: 'damage' | 'heal' | 'info' | 'bonus') {
+  function floatText(target: HTMLElement, value: string, tone: FloatTone) {
     const node = document.createElement('span');
     node.className = `float ${tone}`;
     node.textContent = value;
@@ -171,6 +196,15 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
     const move = currentMove();
     nextMove.textContent = `${MOVE_ICONS[move.kind]} ${describe(move)}`;
     nextMove.dataset.danger = String(move.kind === 'charge' || isBig(move));
+    comboDots.replaceChildren(
+      ...Array.from({ length: comboLength }, (_, index) => {
+        const dot = document.createElement('i');
+        dot.dataset.on = String(index < streak);
+        return dot;
+      }),
+    );
+    comboText.textContent = fill(t.combo, { streak, combo: comboLength });
+    comboBox.dataset.ready = String(phase === 'fight' && criticalReady());
 
     const hint = phase === 'fight' && !busy ? suggestion() : null;
     if (hint) coach.textContent = hint.tip;
@@ -190,7 +224,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
         }
       }
       if (action === 'defend') {
-        statText = canDefend() ? t.defendStat : t.defendWait;
+        statText = canDefend() ? fill(t.defendStat, { gain: gainPercent }) : t.defendWait;
         disabled ||= !canDefend();
       }
       if (action === 'heal') {
@@ -218,6 +252,14 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   function askQuestion(): Promise<QuizResult> {
     const { q, a } = nextQuestion();
     const correctAnswer = a[0];
+    const pendingCritical = criticalReady();
+    quizTitle.textContent = pendingCritical
+      ? `🔥 ${fill(t.quiz.critical, { critical })}`
+      : `⚡ ${fill(t.quiz.title, { multiplier: mult })}`;
+    quizPrompt.textContent = pendingCritical
+      ? fill(t.quiz.promptCritical, { streak, combo: comboLength, seconds: BATTLE.QUIZ_SECONDS, critical })
+      : fill(t.quiz.prompt, { seconds: BATTLE.QUIZ_SECONDS, multiplier: mult });
+    dialog.dataset.critical = String(pendingCritical);
     return new Promise((resolve) => {
       let finished = false;
       const deadline = Date.now() + BATTLE.QUIZ_SECONDS * 1000;
@@ -276,7 +318,9 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
         quizFeedback.dataset.tone = result === 'correct' ? 'good' : 'bad';
         quizFeedback.textContent =
           result === 'correct'
-            ? fill(t.quiz.correct, { multiplier: mult })
+            ? pendingCritical
+              ? fill(t.quiz.critical, { critical })
+              : fill(t.quiz.correct, { multiplier: mult })
             : result === 'skipped'
               ? ''
               : fill(result === 'timeout' ? t.quiz.timeout : t.quiz.wrong, { answer: correctAnswer });
@@ -304,6 +348,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
     cooldown = 0;
     defending = false;
     lastAction = null;
+    streak = 0;
     busy = false;
     phase = 'fight';
     startButton.hidden = true;
@@ -415,22 +460,36 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
     if (action === 'attack' || action === 'special') {
       const result = await askQuestion();
       const correct = result === 'correct';
-      const { damage, repeated, shielded } = damageOf(action, correct);
+      const isCritical = correct && criticalReady();
+      streak = correct && !isCritical ? streak + 1 : 0;
+      const { damage, repeated, shielded } = damageOf(action, correct, isCritical);
       bossHp -= damage;
       if (action === 'special') cooldown = BATTLE.SPECIAL_COOLDOWN + 1;
       shake(bossSprite);
-      floatText(bossSprite, `-${damage}`, correct ? 'bonus' : 'damage');
-      if (correct) floatText(bossSprite, fill(t.float.bonus, { multiplier: mult }), 'bonus');
-      sparkle(bossSprite, action === 'special' || correct ? BATTLE.SPARKLES * 2 : BATTLE.SPARKLES);
+      floatText(bossSprite, `-${damage}`, isCritical ? 'critical' : correct ? 'bonus' : 'damage');
+      if (isCritical) floatText(bossSprite, fill(t.float.critical, { critical }), 'critical');
+      else if (correct) floatText(bossSprite, fill(t.float.bonus, { multiplier: mult }), 'bonus');
+      if (isCritical) sparkle(bossSprite, BATTLE.SPARKLES * 3, '🔥');
+      else sparkle(bossSprite, action === 'special' || correct ? BATTLE.SPARKLES * 2 : BATTLE.SPARKLES);
       playerText =
         fill(action === 'special' ? t.log.youSpecial : t.log.youAttack, { damage }) +
-        (correct ? fill(t.log.bonus, { multiplier: mult }) : '') +
+        (isCritical
+          ? fill(t.log.critical, { critical })
+          : correct
+            ? fill(t.log.bonus, { multiplier: mult })
+            : '') +
         (repeated ? t.log.repeated : '') +
         (shielded ? t.log.shielded : '');
     } else if (action === 'defend') {
       defending = true;
+      const gain = Math.min(boss().hp - bossHp, Math.floor(bossHp * BATTLE.BLOCK_BOSS_GAIN));
+      bossHp += gain;
       sparkle(playerSprite, BATTLE.SPARKLES / 2, '🛡️');
       playerText = t.log.youDefend;
+      if (gain > 0) {
+        floatText(bossSprite, `+${gain}`, 'heal');
+        playerText += fill(t.log.bossRecovers, { boss: bossTitle(), power: gain });
+      }
     } else {
       healsLeft -= 1;
       playerHp = Math.min(BATTLE.PLAYER_HP, playerHp + BATTLE.HEAL);
