@@ -13,7 +13,9 @@ const fillRules = (rule: string) =>
     .replace('{between}', String(BATTLE.BETWEEN_HEAL))
     .replace('{gain}', String(BATTLE.BLOCK_BOSS_GAIN * 100))
     .replace('{combo}', String(BATTLE.COMBO_LENGTH))
-    .replace('{critical}', String(BATTLE.CRITICAL_MULTIPLIER));
+    .replace('{critical}', String(BATTLE.CRITICAL_MULTIPLIER))
+    .replace('{retryHp}', String(BATTLE.RETRY_MIN_HP))
+    .replace('{retryHeals}', String(BATTLE.RETRY_MIN_HEALS));
 const quizTitle = battle.quiz.title.replace('{multiplier}', String(BATTLE.QUIZ_MULTIPLIER));
 const quizPrompt = fillRules(battle.quiz.prompt);
 const actions = [
@@ -27,7 +29,12 @@ const actions = [
 <div class={CSS_CLASSES.NO_PRINT}>
   <Section id={SECTION_IDS.PLAYGROUND} title={SECTION_TITLES.PLAYGROUND[currentLang]}>
     <div id={COMPONENT_IDS.PLAYGROUND} class="playground" data-text={JSON.stringify(text)}>
-      <h3>{battle.title}</h3>
+      <div class="title-row">
+        <h3>{battle.title}</h3>
+        <button class="sound" type="button" data-sound-toggle aria-pressed="true" aria-label={battle.soundOn} title={battle.soundOn}>
+          <span aria-hidden="true" data-sound-icon>🔊</span>
+        </button>
+      </div>
 
       <div class="intro-block" data-intro>
         <p class="intro">{battle.story}</p>
@@ -121,6 +128,39 @@ const actions = [
 
   [hidden] {
     display: none !important;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sound {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--cell-border);
+    border-radius: 50%;
+    background: var(--cell);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+
+  .sound:hover {
+    background: var(--control-hover);
+  }
+
+  .sound:active {
+    transform: scale(0.92);
+  }
+
+  .sound[aria-pressed='false'] {
+    opacity: 0.6;
   }
 
   h3 {

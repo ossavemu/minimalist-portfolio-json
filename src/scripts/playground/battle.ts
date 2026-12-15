@@ -2,6 +2,7 @@ import { BATTLE, STORAGE_KEYS } from '@/constants';
 import type { BossKey, BossMove } from '@/constants';
 import { fill, prefersReducedMotion, readNumber, required, sparkle, writeNumber } from './shared';
 import type { PlaygroundText } from './shared';
+import { createSound } from './sound';
 
 type Action = 'attack' | 'defend' | 'heal' | 'special';
 type Phase = 'ready' | 'fight' | 'lost' | 'won';
@@ -67,6 +68,26 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   const quizSeconds = required<HTMLElement>(dialog, '[data-quiz-seconds]');
   const quizFeedback = required<HTMLElement>(dialog, '[data-quiz-feedback]');
   const quizSkip = required<HTMLButtonElement>(dialog, '[data-quiz-skip]');
+  const soundToggle = required<HTMLButtonElement>(root, '[data-sound-toggle]');
+  const soundIcon = required<HTMLElement>(root, '[data-sound-icon]');
+
+  // Sound is on unless the player turned it off on an earlier visit.
+  let soundOn = readNumber(STORAGE_KEYS.BOSS_RUSH_SOUND) !== 0;
+  const sound = createSound(() => soundOn);
+  function renderSoundToggle() {
+    const label = soundOn ? t.soundOn : t.soundOff;
+    soundToggle.setAttribute('aria-pressed', String(soundOn));
+    soundToggle.setAttribute('aria-label', label);
+    soundToggle.title = label;
+    soundIcon.textContent = soundOn ? '🔊' : '🔇';
+  }
+  soundToggle.addEventListener('click', () => {
+    soundOn = !soundOn;
+    writeNumber(STORAGE_KEYS.BOSS_RUSH_SOUND, soundOn ? 1 : 0);
+    renderSoundToggle();
+    sound.play('quizOpen');
+  });
+  renderSoundToggle();
 
   let phase: Phase = 'ready';
   let bossIndex = 0;
@@ -282,10 +303,15 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       });
       quizOptions.replaceChildren(...optionButtons);
 
+      let lastSecond: number = BATTLE.QUIZ_SECONDS;
       const timer = window.setInterval(() => {
         const left = Math.max(0, deadline - Date.now());
+        const seconds = Math.ceil(left / 1000);
         quizTimer.style.setProperty('--left', String(left / (BATTLE.QUIZ_SECONDS * 1000)));
-        quizSeconds.textContent = fill(t.quiz.seconds, { seconds: Math.ceil(left / 1000) });
+        quizSeconds.textContent = fill(t.quiz.seconds, { seconds });
+        // Tick through the last seconds, so the clock is heard as well as seen.
+        if (seconds < lastSecond && seconds > 0 && seconds <= BATTLE.QUIZ_TICK_FROM) sound.play('tick');
+        lastSecond = seconds;
         if (left === 0) finish('timeout');
       }, 100);
 
@@ -315,6 +341,8 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
         }
         if (picked && result === 'wrong') picked.dataset.state = 'wrong';
         quizSkip.disabled = true;
+        if (result === 'correct') sound.play('correct');
+        else if (result !== 'skipped') sound.play('wrong');
         quizFeedback.dataset.tone = result === 'correct' ? 'good' : 'bad';
         quizFeedback.textContent =
           result === 'correct'
@@ -335,15 +363,17 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       dialog.addEventListener('cancel', onCancel);
       quizSkip.addEventListener('click', onSkip);
       dialog.showModal();
+      sound.play('quizOpen');
       optionButtons[0]?.focus();
     });
   }
 
   // ---------- Flow ----------
-  function startBoss() {
+  /** Starts the current boss; a retry never starts below the retry minimums. */
+  function startBoss(retry = false) {
     bossHp = boss().hp;
-    playerHp = checkpoint.playerHp;
-    healsLeft = checkpoint.healsLeft;
+    playerHp = retry ? Math.max(checkpoint.playerHp, BATTLE.RETRY_MIN_HP) : checkpoint.playerHp;
+    healsLeft = retry ? Math.max(checkpoint.healsLeft, BATTLE.RETRY_MIN_HEALS) : checkpoint.healsLeft;
     moveIndex = 0;
     cooldown = 0;
     defending = false;
@@ -364,6 +394,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
     log.textContent = '';
     checkpoint = { playerHp: BATTLE.PLAYER_HP, healsLeft: BATTLE.HEALS_PER_RUN };
     startBoss();
+    sound.play('start');
     coach.textContent = `${t.tips.start} ${coach.textContent ?? ''}`;
   }
 
@@ -374,6 +405,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       between: BATTLE.BETWEEN_HEAL,
     });
     sparkle(bossSprite, BATTLE.SPARKLES * 2);
+    sound.play(last ? 'win' : 'bossDown');
     if (last) {
       phase = 'won';
       const previous = readNumber(STORAGE_KEYS.BOSS_RUSH_BEST);
@@ -405,10 +437,12 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
     if (move.kind === 'hit' || move.kind === 'drain') {
       if (defending) {
         bossText = fill(t.log.blocked, { boss: name, damage: move.power });
+        sound.play('block');
         floatText(playerSprite, t.float.blocked, 'info');
         sparkle(playerSprite, BATTLE.SPARKLES / 2, '🛡️');
       } else {
         playerHp -= move.power;
+        sound.play('hurt');
         shake(playerSprite);
         floatText(playerSprite, `-${move.power}`, 'damage');
         sparkle(playerSprite, BATTLE.SPARKLES / 2, '💥');
@@ -422,8 +456,10 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       }
     } else if (move.kind === 'charge') {
       bossText = fill(t.log.bossCharge, { boss: name });
+      sound.play('charge');
     } else {
       bossText = fill(t.log.bossShield, { boss: name });
+      sound.play('shieldUp');
     }
     if (passive.kind === 'regen' && bossHp < hp) {
       bossHp = Math.min(hp, bossHp + passive.power);
@@ -435,6 +471,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
     log.textContent = `${playerText} ${bossText}`;
     if (playerHp <= 0) {
       phase = 'lost';
+      window.setTimeout(() => sound.play('lose'), BATTLE.BOSS_DELAY_MS / 2);
       log.textContent = `${playerText} ${bossText} ${fill(t.log.youDown, { boss: name })}`;
       coach.textContent = t.tips.retry;
       startButton.textContent = t.retry;
@@ -464,6 +501,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       streak = correct && !isCritical ? streak + 1 : 0;
       const { damage, repeated, shielded } = damageOf(action, correct, isCritical);
       bossHp -= damage;
+      sound.play(isCritical ? 'critical' : correct ? 'bonus' : 'hit');
       if (action === 'special') cooldown = BATTLE.SPECIAL_COOLDOWN + 1;
       shake(bossSprite);
       floatText(bossSprite, `-${damage}`, isCritical ? 'critical' : correct ? 'bonus' : 'damage');
@@ -484,6 +522,8 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       defending = true;
       const gain = Math.min(boss().hp - bossHp, Math.floor(bossHp * BATTLE.BLOCK_BOSS_GAIN));
       bossHp += gain;
+      sound.play('shieldUp');
+      if (gain > 0) window.setTimeout(() => sound.play('bossHeal'), BATTLE.BOSS_DELAY_MS / 3);
       sparkle(playerSprite, BATTLE.SPARKLES / 2, '🛡️');
       playerText = t.log.youDefend;
       if (gain > 0) {
@@ -492,6 +532,7 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
       }
     } else {
       healsLeft -= 1;
+      sound.play('heal');
       playerHp = Math.min(BATTLE.PLAYER_HP, playerHp + BATTLE.HEAL);
       floatText(playerSprite, `+${BATTLE.HEAL}`, 'heal');
       sparkle(playerSprite, BATTLE.SPARKLES / 2, '☕');
@@ -515,8 +556,10 @@ export function setUpBattle(root: HTMLElement, text: PlaygroundText) {
   }
 
   startButton.addEventListener('click', () => {
-    if (phase === 'lost') startBoss();
-    else startRun();
+    if (phase === 'lost') {
+      startBoss(true);
+      sound.play('start');
+    } else startRun();
   });
 
   render();
