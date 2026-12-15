@@ -30,8 +30,10 @@ export interface BossDefinition {
  * - answering every question wrong, no sequence of moves can win;
  * - following the coach and answering every question right wins with 17 HP left
  *   in 19 turns (the combo resets when a boss starts);
- * - following the coach, with up to 10 retries per boss, a player who answers
- *   95% right finishes 97% of runs, 80% right 78%, 60% right 69%.
+ * - Memory Leak cannot be beaten without right answers, even from full HP;
+ * - retries start with at least RETRY_MIN_HP and RETRY_MIN_HEALS, so a run
+ *   cannot get stuck; following the coach, with up to 10 retries per boss, a
+ *   player who answers 60% right finishes 94% of runs, 80% or more nearly all.
  * Re-run that simulation before changing any number here.
  */
 export const BATTLE = {
@@ -52,12 +54,18 @@ export const BATTLE = {
   BIG_HIT: 12,
   /** A correct quiz answer multiplies Commit or Refactor damage by this. */
   QUIZ_MULTIPLIER: 1.5,
+  /** The quiz clock ticks out loud from this many seconds left. */
+  QUIZ_TICK_FROM: 3,
   /** Right answers in a row that make a critical hit. Any miss, timeout or skip resets the count. */
   COMBO_LENGTH: 3,
   /** The critical hit's multiplier: the quiz bonus doubled (1.5 × 2). */
   CRITICAL_MULTIPLIER: 3,
   /** Writing tests lets the boss recover this share of its current HP (rounded down). */
   BLOCK_BOSS_GAIN: 0.2,
+  /** A retry never starts with less than this HP, so a bad checkpoint cannot lock the run. */
+  RETRY_MIN_HP: 24,
+  /** A retry never starts with fewer coffees than this. */
+  RETRY_MIN_HEALS: 1,
   QUIZ_SECONDS: 10,
   /** How long the quiz shows right or wrong before the attack lands. */
   QUIZ_FEEDBACK_MS: 1100,
