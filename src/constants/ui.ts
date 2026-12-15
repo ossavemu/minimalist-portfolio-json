@@ -4,6 +4,7 @@ export const COMPONENT_IDS = {
   HOTKEYPAD: 'hotkeypad',
   HOTKEYPAD_FOOTER: 'hotkeypad-footer',
   DOWNLOAD_PDF: 'download-pdf-hero',
+  PLAYGROUND: 'playground-root',
 } as const;
 
 export const CSS_CLASSES = {
@@ -21,6 +22,7 @@ export const SECTION_IDS = {
   EDUCATION: 'education',
   PROJECTS: 'projects',
   SKILLS: 'skills',
+  PLAYGROUND: 'playground',
 } as const;
 
 export const SECTION_TITLES = {
@@ -43,6 +45,10 @@ export const SECTION_TITLES = {
   SKILLS: {
     en: 'Skills',
     es: 'Habilidades',
+  },
+  PLAYGROUND: {
+    en: 'Playground',
+    es: 'Zona de juego',
   },
 } as const;
 

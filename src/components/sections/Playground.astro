@@ -1,0 +1,387 @@
+---
+import Section from '@/components/Section.astro';
+import { BATTLE, COMPONENT_IDS, CSS_CLASSES, LANGUAGE_LABELS, SECTION_IDS, SECTION_TITLES, toLanguage } from '@/constants';
+
+const currentLang = toLanguage(Astro.currentLocale);
+const text = LANGUAGE_LABELS[currentLang].playground;
+const battle = text.battle;
+const rules = battle.rules
+  .replace('{heals}', String(BATTLE.HEALS_PER_RUN))
+  .replace('{between}', String(BATTLE.BETWEEN_HEAL));
+const actions = [
+  { id: 'attack', icon: '⚔️', label: battle.attack },
+  { id: 'defend', icon: '🛡️', label: battle.defend },
+  { id: 'heal', icon: '☕', label: battle.heal },
+  { id: 'special', icon: '🌀', label: battle.special },
+] as const;
+---
+
+<div class={CSS_CLASSES.NO_PRINT}>
+  <Section id={SECTION_IDS.PLAYGROUND} title={SECTION_TITLES.PLAYGROUND[currentLang]}>
+    <div id={COMPONENT_IDS.PLAYGROUND} class="playground" data-text={JSON.stringify(text)}>
+      <h3>{battle.title}</h3>
+      <p class="intro">{rules}</p>
+
+      <div class="arena" data-arena hidden>
+        <div class="fighters">
+          <div class="fighter">
+            <p class="who">{battle.you}</p>
+            <div class="sprite player" data-player-sprite aria-hidden="true">{BATTLE.PLAYER_EMOJI}</div>
+            <div class="bar" data-player-bar aria-hidden="true"><span></span></div>
+            <p class="hp" data-player-hp></p>
+          </div>
+          <p class="versus" aria-hidden="true">VS</p>
+          <div class="fighter">
+            <p class="who"><span data-boss-label></span> · <strong data-boss-name></strong></p>
+            <div class="sprite boss" data-boss-sprite aria-hidden="true"></div>
+            <div class="bar boss-bar" data-boss-bar aria-hidden="true"><span></span></div>
+            <p class="hp" data-boss-hp></p>
+          </div>
+        </div>
+        <p class="passive"><span>{battle.passive}:</span> <span data-passive></span></p>
+        <p class="next"><span>{battle.next}:</span> <strong data-next></strong></p>
+        <div class="actions" role="group" aria-label={battle.actions}>
+          {
+            actions.map(({ id, icon, label }) => (
+              <button type="button" class="action" data-action={id}>
+                <span class="action-icon" aria-hidden="true">{icon}</span>
+                <span class="action-label">{label}</span>
+                <span class="action-hint" data-hint></span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <p class="log" role="status" aria-live="polite" data-log></p>
+      <div class="buttons">
+        <button type="button" class="primary" data-battle-start>{battle.start}</button>
+      </div>
+
+      <noscript><p class="intro">{text.noScript}</p></noscript>
+    </div>
+  </Section>
+</div>
+
+<script>
+  import { COMPONENT_IDS } from '@/constants';
+  import { setUpBattle } from '@/scripts/playground/battle';
+  import type { PlaygroundText } from '@/scripts/playground/shared';
+
+  const root = document.getElementById(COMPONENT_IDS.PLAYGROUND);
+  if (root) setUpBattle(root, JSON.parse(root.dataset.text ?? '{}') as PlaygroundText);
+</script>
+
+<style>
+  .playground {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .intro {
+    color: var(--label-2);
+    line-height: 1.55;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .primary:hover {
+    background: var(--accent-fill-hover);
+  }
+
+  .primary:active {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .arena {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border-radius: var(--radius-cell);
+    background: var(--cell);
+    border: 1px solid var(--cell-border);
+  }
+
+  .fighters {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .fighter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .who {
+    font-size: 0.8125rem;
+    color: var(--label-2);
+  }
+
+  .who strong {
+    color: var(--label);
+  }
+
+  .sprite {
+    position: relative;
+    font-size: 3.25rem;
+    line-height: 1.1;
+    animation: float 2.4s ease-in-out infinite;
+  }
+
+  .sprite.boss {
+    font-size: 4rem;
+    animation-delay: -1.2s;
+  }
+
+  .sprite.shake {
+    animation: shake 0.35s linear;
+  }
+
+  .versus {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--label-3);
+  }
+
+  .bar {
+    width: 100%;
+    max-width: 180px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--chip);
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--value, 1) * 100%);
+    border-radius: inherit;
+    background: #34c759;
+    transition: width 0.35s var(--ease);
+  }
+
+  .boss-bar span {
+    background: #ff375f;
+  }
+
+  .bar[data-low='true'] span {
+    background: #ff9f0a;
+  }
+
+  .hp {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--label-2);
+  }
+
+  .next {
+    padding: 8px 12px;
+    border-radius: var(--radius-control);
+    background: var(--chip);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .next span {
+    color: var(--label-2);
+  }
+
+  .passive {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--label-2);
+  }
+
+  .passive span:first-child {
+    font-weight: 600;
+    color: #8944ab;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .passive span:first-child {
+      color: #da8fff;
+    }
+  }
+
+  .next strong[data-danger='true'] {
+    color: #d70015;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 72px;
+    padding: 8px 6px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--separator);
+    background: var(--control);
+    color: var(--label);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      transform 0.15s var(--ease);
+  }
+
+  .action:hover:not(:disabled) {
+    background: var(--control-hover);
+  }
+
+  .action:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .action-icon {
+    font-size: 1.25rem;
+  }
+
+  .action-label {
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .action-hint {
+    font-size: 0.6875rem;
+    color: var(--label-2);
+    line-height: 1.3;
+  }
+
+  .log {
+    min-height: 1.5em;
+    font-weight: 600;
+  }
+
+  .playground :global(.spark) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 1rem;
+    pointer-events: none;
+    animation: spark 0.75s ease-out forwards;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .next strong[data-danger='true'] {
+      color: #ff6961;
+    }
+  }
+
+  @media (width <= 700px) {
+    .actions {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sprite {
+      font-size: 2.5rem;
+    }
+
+    .sprite.boss {
+      font-size: 3rem;
+    }
+  }
+
+  @keyframes float {
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-7px) rotate(-4deg);
+    }
+    40% {
+      transform: translateX(6px) rotate(3deg);
+    }
+    60% {
+      transform: translateX(-4px);
+    }
+    80% {
+      transform: translateX(3px);
+    }
+  }
+
+  @keyframes spark {
+    from {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sprite {
+      animation: none;
+    }
+
+    .bar span,
+    .action,
+    .primary {
+      transition: none;
+    }
+  }
+</style>
